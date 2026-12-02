@@ -3,6 +3,8 @@
 * { box-sizing: border-box; }
 
 html {
+  /* full-bleed plates are 100vw wide; never let them add a sideways scroll */
+  overflow-x: clip;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }

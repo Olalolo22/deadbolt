@@ -1,0 +1,5 @@
+.band {
+  padding: clamp(36px, 7vw, 70px) 0 24px;
+  --etch-o: 0.28;
+  --etch-pos: center 32%;
+}

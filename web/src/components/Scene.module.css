@@ -1,0 +1,17 @@
+.scene {
+  min-height: clamp(440px, 80vh, 760px);
+  margin: 0 0 80px;
+  padding: 90px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  --etch-size: cover;
+  --etch-o: 0.62;
+  --etch-mask: linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+  --scrim: radial-gradient(70% 55% at 50% 50%, rgba(7, 9, 10, 0.78), rgba(7, 9, 10, 0.25) 70%, transparent);
+}
+@media (max-width: 760px) {
+  .scene { --etch-o: 0.55; }
+}

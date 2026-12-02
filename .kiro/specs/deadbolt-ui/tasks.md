@@ -27,13 +27,13 @@
   - DemoPill in the top bar; vault store with `localStorage` persistence wrapped in try/catch
   - _Requirements: 6.1, 7.1–7.3, 7.5_
 
-- [ ] 5. Build shared visual components
+- [x] 5. Build shared visual components
   - `Ecg` (sweep canvas: ALIVE 68 bpm volt, GRACE 138 bpm erratic stitch, FLATLINE/RELEASED flat)
   - `Scene` (full-bleed inverted engraving + scrim) and `EtchedBand` (faint title backdrop), following the imagery rule in the steering file
   - `ShardChip`, `Stepper`, `Toast` and the `lightning()` flash, all respecting `prefers-reduced-motion`
   - _Requirements: 1.2, 1.6, 1.7, 8.4_
 
-- [ ] 6. Build the Anatomy landing page
+- [x] 6. Build the Anatomy landing page
   - Full-bleed hero (frontispiece), stat strip, Aldini quote scene, three organs with stitched seams, lifecycle, custody table, closing Raven scene into the footer
   - Check the 20-second test at 390px: headline + lede + CTA above the fold
   - _Requirements: 1.1–1.8_

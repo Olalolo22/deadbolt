@@ -1,0 +1,30 @@
+.seam { position: relative; height: 30px; margin: -15px 0; z-index: 2; }
+.seam::before,
+.seam::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: min(760px, 86vw);
+  transform: translateX(-50%);
+  top: 0;
+  bottom: 0;
+}
+.seam::before {
+  height: 2px;
+  margin: auto;
+  background: repeating-linear-gradient(90deg, transparent 0 6px, var(--stitch) 6px 9px, transparent 9px 20px);
+  box-shadow: 0 0 10px var(--stitch-glow);
+}
+.seam::after {
+  background: repeating-linear-gradient(90deg, transparent 0 5px, rgba(229, 72, 77, 0.9) 5px 7px, transparent 7px 20px);
+  transform: translateX(-50%) skewX(-34deg);
+  -webkit-mask: linear-gradient(180deg, transparent 4px, #000 4px calc(100% - 4px), transparent calc(100% - 4px));
+  mask: linear-gradient(180deg, transparent 4px, #000 4px calc(100% - 4px), transparent calc(100% - 4px));
+}
+.seam[data-armed]::before,
+.seam[data-armed]::after {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.2s steps(12, end);
+}
+.seam[data-armed][data-sewn]::before,
+.seam[data-armed][data-sewn]::after { clip-path: inset(0 0 0 0); }

@@ -1,0 +1,14 @@
+.chip {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font: 600 0.8rem var(--f-mono);
+  color: #071003;
+  flex: none;
+  vertical-align: middle;
+}
+.a { background: var(--volt); }
+.b { background: var(--bone); }
+.c { background: var(--ether); }

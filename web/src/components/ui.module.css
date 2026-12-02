@@ -1,0 +1,24 @@
+/* shared small pieces: buttons, kicker, display type */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 600 0.95rem var(--f-body);
+  text-decoration: none;
+  cursor: pointer;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: transform 0.15s, box-shadow 0.2s, background 0.2s, opacity 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.volt { background: var(--volt); color: #071003; box-shadow: 0 0 0 0 var(--volt-glow); }
+.volt:hover { box-shadow: 0 0 28px 2px var(--volt-glow); }
+.ghost { background: transparent; color: var(--bone); border-color: var(--line-2); }
+.ghost:hover { border-color: var(--bone-2); }
+.kicker { font: 400 0.74rem var(--f-mono); color: var(--volt); text-transform: uppercase; letter-spacing: 0.18em; margin: 0 0 12px; }
+.display { font-family: var(--f-display); font-weight: 400; letter-spacing: -0.01em; line-height: 1.05; }
+.mono { font-family: var(--f-mono); letter-spacing: 0.02em; }
+.muted { color: var(--muted); }

@@ -1,0 +1,49 @@
+/* Inverted engraving: paper goes black, ink glows like bone. Full-bleed backdrop behind the content.
+   Pages set --etch-size, --etch-pos, --etch-o, --etch-mask and --scrim; the defaults here are the prototype's. */
+.etched { position: relative; isolation: isolate; }
+.etched::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background-image: var(--etch);
+  background-repeat: no-repeat;
+  background-size: var(--etch-size, cover);
+  background-position: var(--etch-pos, center);
+  filter: invert(1) grayscale(1) sepia(0.3) contrast(1.7) brightness(0.85);
+  transition: opacity 1.8s ease, filter 2.2s ease, transform 3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  opacity: var(--etch-o, 0.32);
+  -webkit-mask-image: var(--etch-mask, linear-gradient(180deg, transparent, #000 18%, #000 70%, transparent));
+  mask-image: var(--etch-mask, linear-gradient(180deg, transparent, #000 18%, #000 70%, transparent));
+}
+/* legibility scrim between the image and the words */
+.etched::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: var(--scrim, none);
+}
+.ink::before { filter: url(#ink); }
+
+/* MOTION 3, developing: faint, low-contrast and soft, then sharp once scrolled into view */
+.etched[data-dev="true"]::before {
+  opacity: 0;
+  filter: invert(1) grayscale(1) sepia(0.3) contrast(0.5) brightness(0.85) blur(7px);
+  transform: translateX(-50%) scale(1.05);
+}
+.ink[data-dev="true"]::before { filter: url(#ink) blur(7px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .etched::before { transition: none; }
+}
