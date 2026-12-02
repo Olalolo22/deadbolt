@@ -9,11 +9,11 @@
   - Build `layout.tsx` with TopBar, the Grain overlay, the Flash layer, the Toast region and the plates credit line
   - _Requirements: 8.1, 8.3_
 
-- [ ] 2. Port the crypto core with tests
-  - [ ] 2.1 Port `shamir.js` to `lib/crypto/shamir.ts` (GF(2^8), split/combine)
+- [x] 2. Port the crypto core with tests
+  - [x] 2.1 Port `shamir.js` to `lib/crypto/shamir.ts` (GF(2^8), split/combine)
     - Unit test: 200 random 32-byte keys, every 2-of-3 pair round-trips; a single share ≠ key
     - _Requirements: 2.6_
-  - [ ] 2.2 Implement `lib/crypto/vault.ts`: key generation, AES-256-GCM encrypt/decrypt, `DB1-` shard encode/decode
+  - [x] 2.2 Implement `lib/crypto/vault.ts`: key generation, AES-256-GCM encrypt/decrypt, `DB1-` shard encode/decode
     - Unit test: invalid shard text, wrong-vault shard → GCM failure
     - _Requirements: 2.6, 5.5, 5.7_
 
@@ -44,10 +44,11 @@
   - [ ] 7.2 "Throw the switch": encrypt, split, animate, drop the plaintext and key, clear the input
     - _Requirements: 2.6–2.8_
   - [ ] 7.3 Heir card (printable shard A) and the password-sealed owner backup (shard B, never unsealed); hand C to `ChainClock.lockShard`
+    - Done so far: sealing, opening and break-glass combine in `lib/crypto/backup.ts` (DBB2, DBB1 still read). Left: the heir card and the `lockShard` hand-off.
   - [ ] 7.4 Break-glass route on the claim page: heir card + sealed backup + password, no chain needed
-    - Unit test: seal/open round-trip; wrong password and wrong-vault backups reveal nothing
+    - Unit test: seal/open round-trip; wrong password and wrong-vault backups reveal nothing (done: `backup.test.ts`)
     - _Requirements: 5a.1–5a.6_
-    - Invariant test: mocked `fetch` never receives plaintext, the key, A or B
+    - Invariant test: mocked `fetch` never receives plaintext, the key, A or B (done: `lib/crypto/invariants.test.ts`)
     - _Requirements: 2.9–2.11_
 
 - [ ] 8. Build Vitals
