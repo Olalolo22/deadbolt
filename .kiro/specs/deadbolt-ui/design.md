@@ -90,6 +90,17 @@ stateOf({ lastPulse, intervalMs }, now):
   otherwise                                           → RELEASED  (terminal)
 ```
 
+### State names
+
+The Python engine (`src/vault.py`) and the UI use different names for the same four states. The UI names are display names only. Nothing in the Python code is renamed.
+
+| Python engine (`VaultState`) | UI (`LifecycleState`) | Headline | Meaning |
+| --- | --- | --- | --- |
+| `ACTIVE` | `ALIVE` | "Subject is alive." | Pulse is within the interval. |
+| `PING_MISSED` | `FLATLINE` | "Check-in missed (n of 3)." | 1st or 2nd missed check-in in a row. |
+| `GRACE_PERIOD` | `GRACE` | "Grace period. Tap to live." | 3 missed in a row; 14-day window running. |
+| `DECEASED_RELEASED` | `RELEASED` | "It has risen." | Grace expired; shard C released. Terminal. |
+
 ### Shard encoding
 
 `DB1-<index>-<hex>`. This is human-pasteable and versioned, so the format can change later.

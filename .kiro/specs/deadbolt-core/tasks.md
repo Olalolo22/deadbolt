@@ -29,3 +29,16 @@ This task list is consumed by Kiro's Spec-driven development engine.
 - [x] **Task 5: Kiro Agent Hooks & CI Integration**
   - Configure `.kiro/hooks/` to run cryptographic property tests whenever state transition code is edited.
 
+---
+
+## Alignment tasks (added after reconciliation with the UI spec)
+
+The docs now follow the `deadbolt-ui` spec. The Python code and its tests still follow the earlier draft, so the tasks above stay checked as "done against the old draft". Nothing below is started.
+
+- [ ] **Task 6: Rename shards to A / B / C** and remove the server-held shard from `src/` and the CLI. Keep the 2-of-3 tests passing.
+- [ ] **Task 7: Fix grace at 14 days** (remove the configurable duration) and limit intervals to 7, 30 or 90 days.
+- [ ] **Task 8: Messages.** `r1` and `r2` on misses 1 and 2, a last warning on every channel on miss 3 and daily, a plain release notice to the heir. Remove the webhook channel and the "before due date" reminder.
+- [ ] **Task 9: Catch-up.** Make one `tick()` apply every missed interval so the engine matches the clock formula.
+- [ ] **Task 10: Management and break-glass.** Interval/heir/contents changes count as check-ins, destroy stays allowed after release, and A + B opens the vault without the chain.
+- [ ] **Task 11: Chain-unreachable.** A read failure causes no transition and no heir notice.
+
