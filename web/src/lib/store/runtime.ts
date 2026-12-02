@@ -3,7 +3,7 @@
 import { ChainUnreachableError } from "../clock/ChainClock";
 import { ChainConnection, type ChainEvent, type WriteGuard } from "../clock/connection";
 import { SimulatedClock, type SimulatedClockOptions } from "../clock/SimulatedClock";
-import { DAY, dayStamp, headline, missedCount, type LifecycleInput, type LifecycleState } from "../lifecycle";
+import { DAY, GRACE_MS, dayStamp, headline, missedCount, type LifecycleInput, type LifecycleState } from "../lifecycle";
 import { clearVault, defaultStorage, loadVault, saveVault, type LogEntry, type StorageLike, type Vault } from "./vaultStore";
 
 const LOG_CAP = 60;
@@ -36,6 +36,8 @@ export class DeadBoltRuntime {
   readonly connection: ChainConnection;
   vault: Vault | null = null;
   ready = false;
+  /** The last sealed backup made in this tab (memory only). Lets the demo claim page offer to paste it. */
+  lastSealedBackup: string | null = null;
   private readonly storage: StorageLike | null;
   private readonly startMs: number;
   private readonly listeners = new Set<() => void>();
@@ -65,12 +67,46 @@ export class DeadBoltRuntime {
     if (this.vault) {
       this.clock.reset(this.vault.simNow + this.vault.unseen);
       this.connection.reset(this.vault.simNow);
+      this.relock(this.vault);
     } else {
       this.clock.reset(this.startMs);
       this.connection.reset(this.startMs);
     }
     this.ready = true;
     this.emit();
+  }
+
+  /** The simulated chain forgets its locks on reload; put this vault's piece C back. */
+  private relock(v: Vault) {
+    if (!v.demoShards) return;
+    this.clock.restoreLock(v.id, {
+      shard: v.demoShards.c,
+      intervalMs: intervalMsOf(v),
+      graceMs: GRACE_MS,
+      lastPulse: v.lastPulse,
+    });
+  }
+
+  /**
+   * Create a vault: hand shard C to the chain clock, and only if that works start the vault.
+   * Refused while the chain isn't "ok", and a failed hand-off changes nothing.
+   */
+  async createVault(v: Vault, shardC: string): Promise<WriteResult<void>> {
+    const before = this.clock.time;
+    return this.write("locking shard C on the chain clock", async () => {
+      this.clock.reset(v.simNow + v.unseen);
+      try {
+        await this.clock.lockShard(v.id, shardC, intervalMsOf(v), GRACE_MS);
+      } catch (e) {
+        this.clock.reset(before);
+        throw e;
+      }
+      this.vault = v;
+      this.lastSealedBackup = null;
+      this.connection.reset(v.simNow);
+      this.save();
+      this.emit();
+    });
   }
 
   /** Install a new or resealed vault. Its clock position is the vault's own. */
@@ -85,6 +121,7 @@ export class DeadBoltRuntime {
   /** An explicit delete (destroy, start over). */
   clearVault(): void {
     this.vault = null;
+    this.lastSealedBackup = null;
     this.clock.reset(this.clock.time);
     this.connection.reset(this.clock.time);
     clearVault(this.storage);

@@ -39,16 +39,17 @@
   - _Requirements: 1.1–1.8_
 
 - [ ] 7. Build the Operating Table
-  - [ ] 7.1 Four-step form with the stepper, validation copy and the interval/channel radio cards
+  - [x] 7.1 Four-step form with the stepper, validation copy and the interval/channel radio cards
     - _Requirements: 2.1–2.5_
-  - [ ] 7.2 "Throw the switch": encrypt, split, animate, drop the plaintext and key, clear the input
+  - [x] 7.2 "Throw the switch": encrypt, split, animate, drop the plaintext and key, clear the input
     - _Requirements: 2.6–2.8_
-  - [ ] 7.3 Heir card (printable shard A) and the password-sealed owner backup (shard B, never unsealed); hand C to `ChainClock.lockShard`
-    - Done so far: sealing, opening and break-glass combine in `lib/crypto/backup.ts` (DBB2, DBB1 still read). Left: the heir card and the `lockShard` hand-off.
+  - [x] 7.3 Heir card (printable shard A) and the password-sealed owner backup (shard B, never unsealed); hand C to `ChainClock.lockShard`
+    - Done: sealing, opening and break-glass combine in `lib/crypto/backup.ts` (DBB2, DBB1 still read); the printable heir card with the invite link, the "Seal my backup" form (10+ characters, typed twice) and the `lockShard` hand-off (`runtime.createVault`) are on `/table`. Shard B is kept in tab memory only and never saved unsealed.
   - [ ] 7.4 Break-glass route on the claim page: heir card + sealed backup + password, no chain needed
+    - Left for task 9: the break-glass UI on `/claim`.
     - Unit test: seal/open round-trip; wrong password and wrong-vault backups reveal nothing (done: `backup.test.ts`)
     - _Requirements: 5a.1–5a.6_
-    - Invariant test: mocked `fetch` never receives plaintext, the key, A or B (done: `lib/crypto/invariants.test.ts`)
+    - Invariant test: mocked `fetch` never receives plaintext, the key, A or B (done: `lib/crypto/invariants.test.ts`, and the create path in `lib/store/create.test.ts`)
     - _Requirements: 2.9–2.11_
 
 - [ ] 8. Build Vitals

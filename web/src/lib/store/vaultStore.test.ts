@@ -20,7 +20,7 @@ describe("migrateVault", () => {
     const v = migrateVault(base)!;
     expect(v.intervalDays).toBe(30);
     expect(v.ciphertext).toBe("ff");
-    expect(v.demoShards).toEqual({ a: "A", b: "B", c: "C" });
+    expect(v.demoShards).toEqual({ a: "A", c: "C" }); // shard B is never kept
   });
   it("keeps what is already there", () => {
     const v = migrateVault({ ...base, inviteToken: "keep", unseen: 7, heir: { accepted: true, account: "a@b.c", address: "0x1" } })!;

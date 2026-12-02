@@ -1,0 +1,14 @@
+.card { display: none; }
+.hc, .top, .code, .foot { /* styled for print below */ }
+
+@media print {
+  @page { margin: 14mm; }
+  .card { display: block !important; color: #111; font: 12pt/1.5 Georgia, "Times New Roman", serif; }
+  .hc { max-width: 150mm; margin: 0 auto; border: 2px solid #111; border-radius: 80mm 80mm 6mm 6mm; padding: 26mm 16mm 12mm; text-align: center; }
+  .top { letter-spacing: 0.3em; font: 9pt monospace; margin: 0; }
+  .hc h1 { font-size: 26pt; margin: 6mm 0 4mm; font-weight: 400; }
+  .hc h2 { font-size: 13pt; margin: 6mm 0 2mm; }
+  .hc ol { text-align: left; margin: 0 auto; max-width: 115mm; padding-left: 6mm; }
+  .code { font: 9pt monospace; word-break: break-all; border: 1px dashed #111; padding: 4mm; margin: 6mm 0; text-align: left; }
+  .foot { font-size: 9pt; color: #444; }
+}

@@ -106,6 +106,11 @@ export class SimulatedClock implements ChainClock {
     this.locked.set(vaultId, { shard, intervalMs, graceMs, lastPulse: this.t });
   }
 
+  /** Put a lock back after a page reload (the simulated chain lives in memory). Not part of ChainClock. */
+  restoreLock(vaultId: string, lock: { shard: string; intervalMs: number; graceMs: number; lastPulse: number }): void {
+    this.locked.set(vaultId, { ...lock });
+  }
+
   async recordPulse(vaultId: string): Promise<{ lastPulse: number }> {
     await this.respond();
     const l = this.need(vaultId);

@@ -43,3 +43,9 @@ main {
     scroll-behavior: auto !important;
   }
 }
+
+/* printing: only an element marked data-print-only (the heir's card) is printed */
+@media print {
+  body { background: #fff !important; }
+  body > *:not([data-print-only]) { display: none !important; }
+}

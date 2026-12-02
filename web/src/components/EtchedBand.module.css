@@ -3,3 +3,6 @@
   --etch-o: 0.28;
   --etch-pos: center 32%;
 }
+/* keep the title and its sub-line readable over the plate */
+.band { --scrim: linear-gradient(180deg, rgba(7, 9, 10, 0.4), rgba(7, 9, 10, 0.78)); }
+.band p { color: var(--bone-2); text-shadow: 0 1px 12px #07090a; }

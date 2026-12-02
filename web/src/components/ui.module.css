@@ -22,3 +22,19 @@
 .display { font-family: var(--f-display); font-weight: 400; letter-spacing: -0.01em; line-height: 1.05; }
 .mono { font-family: var(--f-mono); letter-spacing: 0.02em; }
 .muted { color: var(--muted); }
+.light { background: var(--bone); color: var(--bg); }
+.light:hover:not(:disabled) { box-shadow: 0 0 24px rgba(237, 230, 214, 0.25); }
+.sm { padding: 9px 15px; font-size: 0.84rem; }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.link {
+  position: relative;
+  background: none;
+  border: 0;
+  color: var(--volt);
+  cursor: pointer;
+  padding: 6px 0;
+  min-height: 44px;
+  font: 400 0.8rem var(--f-mono);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

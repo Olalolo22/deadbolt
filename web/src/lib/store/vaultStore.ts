@@ -34,7 +34,12 @@ export interface Vault {
   outbox: Record<string, unknown>[];
   retired: { cards: string[]; backups: string[]; invites: string[] };
   log: LogEntry[];
-  demoShards?: { a: string; b: string; c: string };
+  /**
+   * Demo only, never sent anywhere: the heir's card (A) and the simulated chain's locked piece (C),
+   * so a reload can re-lock C and the demo claim can run. Shard B is NEVER stored here: it only
+   * leaves memory inside the password-sealed backup (security-invariants.md, section 1).
+   */
+  demoShards?: { a: string; c: string };
 }
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -74,8 +79,9 @@ export function migrateVault(raw: unknown): Vault | null {
   const retired = isObj(raw.retired) ? raw.retired : {};
   const owner = isObj(raw.owner) && str(raw.owner.account) && str(raw.owner.address) ? raw.owner : null;
   const shards =
-    isObj(demoShards) && str(demoShards.a) && str(demoShards.b) && str(demoShards.c)
-      ? { a: demoShards.a, b: demoShards.b, c: demoShards.c }
+    // an older save may carry b as well; it is dropped on purpose
+    isObj(demoShards) && str(demoShards.a) && str(demoShards.c)
+      ? { a: demoShards.a, c: demoShards.c }
       : undefined;
 
   return {
