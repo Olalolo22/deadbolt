@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./TopBar.module.css";
+import { DemoPill } from "./DemoPill";
+import { ChainToggle } from "./ChainToggle";
+import { ChainBanner } from "./ChainBanner";
 
 const NAV = [
   { href: "/", label: "Anatomy" },
@@ -38,11 +41,9 @@ export function TopBar() {
         })}
       </nav>
 
-      {/* Static for now. The demo-mode controls are task 4. */}
-      <span className={styles.pill} title="Demo mode compresses time so the whole lifecycle plays in under two minutes">
-        <span className={styles.dot} aria-hidden="true" />
-        <span>Demo · 1 day = 1 s</span>
-      </span>
+      <DemoPill />
+      <ChainToggle />
+      <ChainBanner />
     </header>
   );
 }

@@ -3,6 +3,7 @@
   top: 0;
   z-index: 40;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   padding: 12px var(--pad);
@@ -91,3 +92,70 @@
   .nav a { flex: 1; text-align: center; padding: 7px 4px; font-size: 0.84rem; }
   .pill { margin-left: auto; }
 }
+
+/* demo-only switch next to the pill */
+.cut {
+  position: relative;
+  border: 1px dashed var(--line-2);
+  background: none;
+  color: var(--bone-2);
+  font: 500 0.72rem var(--f-mono);
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cut::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+.cut[aria-pressed="true"] { color: var(--bone); border-color: var(--stitch); }
+button.pill { background: none; cursor: pointer; }
+.pill[data-demo="false"] .dot { background: var(--muted); box-shadow: none; }
+
+/* chain connection banner: ether while reading, stitch red when unreachable */
+.banner {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 calc(-1 * var(--pad)) -12px;
+  padding: 10px var(--pad);
+  border-top: 1px solid var(--line-2);
+  font: 400 0.74rem/1.5 var(--f-mono);
+  color: var(--bone-2);
+  background: rgba(10, 11, 10, 0.94);
+}
+.banner[hidden] { display: none; }
+.banner[data-down="true"] {
+  color: var(--bone);
+  border-top-color: var(--stitch);
+  background: rgba(40, 12, 13, 0.94);
+}
+.bannerMsg { flex: 1 1 220px; }
+.chainDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--ether);
+  animation: chainBlink 1s ease-in-out infinite;
+}
+.banner[data-down="true"] .chainDot { background: var(--stitch); animation: none; }
+@keyframes chainBlink { 50% { opacity: 0.3; } }
+.retry {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--bone);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.retry::before { content: ""; position: absolute; inset: -14px -8px; }

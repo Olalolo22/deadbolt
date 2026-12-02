@@ -17,12 +17,12 @@
     - Unit test: invalid shard text, wrong-vault shard → GCM failure
     - _Requirements: 2.6, 5.5, 5.7_
 
-- [ ] 3. Implement the lifecycle state machine
+- [x] 3. Implement the lifecycle state machine
   - Pure `stateOf`, `dueAt`, `graceAt`, `releaseAt` and `missedCount` in `lib/lifecycle.ts`, plus the headline map (grace only after 3 missed check-ins in a row)
   - Boundary tests at ±1 ms for each transition; RELEASED is terminal
   - _Requirements: 4.1–4.6_
 
-- [ ] 4. Build the clock abstraction and demo mode
+- [x] 4. Build the clock abstraction and demo mode
   - `ChainClock` interface and `SimulatedClock` (speed 0 / 1 / 5 days per second; jump to grace or release)
   - DemoPill in the top bar; vault store with `localStorage` persistence wrapped in try/catch
   - _Requirements: 6.1, 7.1–7.3, 7.5_
@@ -77,10 +77,11 @@
   - _Requirements: 6.1, 6.3_
 
 - [ ] 10.3 Chain connection states
-  - `reading` / `ok` / `unreachable` with a shared banner; "last seen" label on the state badge
-  - Derive state only from the last chain answer; disable writes while not `ok`; back-off retries + "Try again"
-  - Claim page: "can't tell yet, won't guess" plus the break-glass pointer; demo "Cut the chain" switch
-  - Tests: a read failure during GRACE past the release time never renders RELEASED
+  - [x] `reading` / `ok` / `unreachable` with a shared banner (`ChainBanner`); the "last seen" day is in `runtime.display()`, the badge itself arrives with Vitals (task 8)
+  - [x] Derive state only from the last chain answer; refuse writes while not `ok` (`runtime.write`); back-off retries + "Try again"
+  - [x] Demo "Cut the chain" switch (`ChainToggle`, in the top bar)
+  - [ ] Claim page: "can't tell yet, won't guess" plus the break-glass pointer (needs task 9)
+  - [x] Tests: a read failure during GRACE past the release time never renders RELEASED (`store/runtime.test.ts`)
   - _Requirements: 6c.1–6c.7_
 
 - [ ] 10a. Signed check-ins

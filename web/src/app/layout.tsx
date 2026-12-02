@@ -6,6 +6,7 @@ import { Grain } from "@/components/Grain";
 import { Flash } from "@/components/Flash";
 import { TopBar } from "@/components/TopBar";
 import { Toast } from "@/components/Toast";
+import { DeadBoltProvider } from "@/lib/store/DeadBoltProvider";
 import { PlatesCredit } from "@/components/PlatesCredit";
 
 const fell = IM_Fell_English({
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${fell.variable} ${inter.variable} ${mono.variable}`}>
       <body>
+        <DeadBoltProvider>
         <SkipLink />
         <Grain />
         <Flash />
@@ -53,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <PlatesCredit />
         <Toast />
+        </DeadBoltProvider>
       </body>
     </html>
   );
