@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "DeadBolt \u2014 Web Unit Tests on Save",
+      "trigger": "PostFileSave",
+      "description": "Runs the web unit tests (vitest) whenever a file under web/src/lib/ is saved. Exit 2 blocks the save action on failure.",
+      "matcher": "web/src/lib/.*",
+      "action": {
+        "type": "command",
+        "command": "cd web && npm test --silent 2>&1; EXIT=$?; if [ $EXIT -eq 0 ]; then printf '\\n\u2705 DeadBolt web unit tests PASSED\\n'; else printf '\\n\u274c DeadBolt web unit tests FAILED\\n'; fi; exit $EXIT",
+        "timeout": 120
+      }
+    }
+  ]
+}

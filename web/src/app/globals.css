@@ -1,0 +1,43 @@
+@import "../styles/tokens.css";
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(157, 255, 58, 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(169, 155, 255, 0.05), transparent 60%),
+    var(--bg);
+  color: var(--bone);
+  font: 400 16px/1.6 var(--f-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection { background: var(--volt); color: var(--bg); }
+a { color: inherit; }
+[hidden] { display: none !important; }
+
+/* a visible focus ring on everything reachable with Tab */
+:focus-visible { outline: 2px solid var(--volt); outline-offset: 3px; border-radius: 6px; }
+main:focus { outline: none; }
+
+main {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--pad) 80px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

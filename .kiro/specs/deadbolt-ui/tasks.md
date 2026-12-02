@@ -3,7 +3,7 @@
 > Kiro spec. In the `deadbolt` repo this lives at `.kiro/specs/deadbolt-ui/tasks.md`.
 > Order is demo-first: tasks 1–9 produce a complete, judgeable demo; tasks 10–12 make it live.
 
-- [ ] 1. Scaffold the frontend and design tokens
+- [x] 1. Scaffold the frontend and design tokens
   - Create a Next.js App Router + TypeScript app with CSS Modules (no Tailwind)
   - Add `styles/tokens.css` with every token from the design-system steering file; load IM Fell English, Inter and JetBrains Mono via `next/font`
   - Build `layout.tsx` with TopBar, the Grain overlay, the Flash layer, the Toast region and the plates credit line

@@ -1,0 +1,25 @@
+.footer { display: block; }
+
+.credit {
+  font: 400 0.66rem/1.7 var(--f-mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--pad) 18px;
+}
+.credit a { color: var(--bone-2); }
+
+.foot {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 24px var(--pad) calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font: 400 0.7rem var(--f-mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}

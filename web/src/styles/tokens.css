@@ -1,0 +1,31 @@
+/* Design tokens. Values come from .kiro/steering/design-system.md.
+   Each colour means one thing: volt = life, stitch = alarm, ether = the chain.
+   tokens.test.ts fails if the eight core values drift from the steering file. */
+:root {
+  /* core palette */
+  --bg: #07090a;        /* page background (lab black) */
+  --surface: #101614;   /* cards, panels */
+  --line: #22302a;      /* borders */
+  --bone: #ede6d6;      /* primary text, shard B */
+  --muted: #84907f;     /* secondary text */
+  --volt: #9dff3a;      /* life: alive state, primary actions, shard A */
+  --stitch: #e5484d;    /* alarm: missed pulse, grace period, seams */
+  --ether: #a99bff;     /* the chain: shard C, release, resurrection */
+
+  /* derived from the palette (not new colours) */
+  --bone-2: #c9c1ae;    /* softer bone for secondary copy and links */
+  --line-2: #2f4038;    /* stronger border */
+  --volt-glow: rgba(157, 255, 58, 0.35);
+  --stitch-glow: rgba(229, 72, 77, 0.35);
+
+  /* type: next/font sets --font-fell, --font-inter and --font-mono on <html> */
+  --f-display: var(--font-fell), "Iowan Old Style", Georgia, serif;
+  --f-body: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* shape and layout */
+  --r: 14px;
+  --r-sm: 9px;
+  --pad: clamp(18px, 4vw, 32px);
+  --max: 1120px;
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "DeadBolt \u2014 Lifecycle & Crypto Vector Tests on Save",
+      "trigger": "PostFileSave",
+      "description": "Runs only the vector tests (files matching 'vectors') whenever web/src/lib/lifecycle.ts or web/src/lib/crypto/** is saved. They check the web app against tests/vectors/*.json from the Python engine. Passes with 'no tests yet' until the vector tests exist. Exit 2 blocks the save action on failure.",
+      "matcher": "web/src/lib/(lifecycle\\.ts|crypto/.*)$",
+      "action": {
+        "type": "command",
+        "command": "cd web && npm run test:vectors --silent 2>&1; EXIT=$?; if [ $EXIT -eq 0 ]; then printf '\\n\u2705 DeadBolt vector tests PASSED (or none written yet)\\n'; else printf '\\n\u274c DeadBolt vector tests FAILED \u2014 the web app no longer matches the Python engine\\n'; fi; exit $EXIT",
+        "timeout": 120
+      }
+    }
+  ]
+}

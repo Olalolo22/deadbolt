@@ -1,0 +1,29 @@
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(118px + env(safe-area-inset-top));
+  transform: translate(-50%, -10px);
+  z-index: 70;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 11px 18px;
+  border-radius: var(--r);
+  background: var(--bone);
+  color: var(--bg);
+  font: 400 0.8rem/1.45 var(--f-mono);
+  letter-spacing: 0.02em;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.toast[data-show="true"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* an empty live region must take no space or catch no taps */
+.toast:empty { display: none; }
+
+@media (min-width: 761px) {
+  .toast { top: calc(76px + env(safe-area-inset-top)); }
+}

@@ -94,6 +94,36 @@ jobs:
           HYPOTHESIS_SEED: 0
 
   # ─────────────────────────────────────────────────────────────────────────
+  # Web app (web/): install, typecheck, unit tests
+  # ─────────────────────────────────────────────────────────────────────────
+  web:
+    name: "Web (typecheck + unit tests)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+  # ─────────────────────────────────────────────────────────────────────────
   # Security Invariant Gate
   # Dedicated job that ONLY runs the Zero Early Release property tests.
   # This job is a required status check — no merge without it passing.

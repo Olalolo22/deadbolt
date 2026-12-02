@@ -1,0 +1,93 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px var(--pad);
+  padding-top: max(12px, env(safe-area-inset-top));
+  background: rgba(7, 9, 10, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font: 600 1.05rem var(--f-body);
+  letter-spacing: -0.01em;
+}
+.mark {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--volt);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px var(--volt-glow));
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.nav a {
+  position: relative;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 7px 12px;
+  border-radius: 999px;
+  transition: color 0.2s, background 0.2s;
+}
+.nav a:hover { color: var(--bone); }
+.nav a[data-on="true"] { color: var(--bg); background: var(--bone); }
+
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px dashed var(--line-2);
+  color: var(--bone-2);
+  font: 500 0.72rem var(--f-mono);
+  letter-spacing: 0.02em;
+  padding: 7px 11px;
+  border-radius: 999px;
+}
+/* volt means life: a steady dot, no looping animation (only the ECG moves) */
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--volt);
+  box-shadow: 0 0 8px var(--volt);
+}
+
+/* invisible 44px tap areas, so the look is unchanged */
+.brand::before,
+.nav a::before,
+.pill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 44px;
+  min-width: 44px;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 760px) {
+  .topbar { flex-wrap: wrap; gap: 10px; }
+  .nav { order: 3; width: 100%; margin: 0; justify-content: space-between; }
+  .nav a { flex: 1; text-align: center; padding: 7px 4px; font-size: 0.84rem; }
+  .pill { margin-left: auto; }
+}
