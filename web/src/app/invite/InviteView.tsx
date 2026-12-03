@@ -6,6 +6,7 @@ import ui from "@/components/ui.module.css";
 import { inviteTokenFromHash } from "@/lib/keepsakes";
 import { acceptInvite, inviteKind } from "@/lib/store/invite";
 import { useDeadBolt, useRuntime } from "@/lib/store/DeadBoltProvider";
+import { useGuideHandlers } from "@/lib/guide/bridge";
 import { toast } from "@/lib/ui/toast";
 import styles from "./invite.module.css";
 
@@ -37,6 +38,8 @@ export function InviteView() {
     if (!res.ok) return setError(res.message);
     toast("Invitation accepted (simulated sign-in).");
   }
+
+  useGuideHandlers({ "invite.accept": onAccept });
 
   if (!ready) return <div className={styles.loading} aria-busy="true" />;
 

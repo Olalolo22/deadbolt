@@ -2,8 +2,8 @@
 // so it can be tested in plain node. DeadBoltProvider wraps it for the UI.
 import { ChainUnreachableError } from "../clock/ChainClock";
 import { ChainConnection, type ChainEvent, type WriteGuard } from "../clock/connection";
-import { SimulatedClock, type SimulatedClockOptions } from "../clock/SimulatedClock";
-import { DAY, GRACE_DAYS, GRACE_MS, MISSES_TO_GRACE, dayStamp, headline, missedCount, type LifecycleInput, type LifecycleState } from "../lifecycle";
+import { JUMP_PAD_MS, SimulatedClock, type SimulatedClockOptions } from "../clock/SimulatedClock";
+import { DAY, GRACE_DAYS, GRACE_MS, MISSES_TO_GRACE, dayStamp, dueAt, headline, missedCount, type LifecycleInput, type LifecycleState } from "../lifecycle";
 import { queueMessages } from "../messages";
 import { clearVault, defaultStorage, loadVault, saveVault, type LogEntry, type StorageLike, type Vault } from "./vaultStore";
 
@@ -252,6 +252,11 @@ export class DeadBoltRuntime {
   }
   get cut(): boolean {
     return !this.clock.reachable;
+  }
+  /** Just past the first missed check-in (the Raven's "Skip to a missed check-in"). */
+  jumpToMiss(): void {
+    if (this.vault) this.clock.jumpTo(dueAt(lifecycleOf(this.vault)) + JUMP_PAD_MS);
+    this.afterJump();
   }
   jumpToGrace(): void {
     if (this.vault) this.clock.jumpToGrace(lifecycleOf(this.vault));

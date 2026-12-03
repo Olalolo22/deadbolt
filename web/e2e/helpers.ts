@@ -21,15 +21,15 @@ export interface Made {
  */
 export async function createVault(page: Page, opts: { seal?: boolean } = {}): Promise<Made> {
   await page.goto("/table");
-  await page.getByRole("button", { name: "Use a sample letter" }).click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await main(page).getByRole("button", { name: "Use a sample letter" }).click();
+  await main(page).getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Heir's name").fill(HEIR);
   await page.getByLabel("Heir's email").fill("aisha@example.com");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: "Continue with Google" }).click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: /Throw the switch/ }).click();
-  await expect(page.getByRole("link", { name: /Open vitals/ })).toBeVisible();
+  await main(page).getByRole("button", { name: "Next", exact: true }).click();
+  await main(page).getByRole("button", { name: "Continue with Google" }).click();
+  await main(page).getByRole("button", { name: "Next", exact: true }).click();
+  await main(page).getByRole("button", { name: /Throw the switch/ }).click();
+  await expect(main(page).getByRole("link", { name: /Open vitals/ })).toBeVisible();
 
   const card = (await page.locator("code", { hasText: /^DB1-1-/ }).first().textContent()) ?? "";
   expect(card).toMatch(/^DB1-1-[0-9a-f]+$/);
@@ -39,12 +39,12 @@ export async function createVault(page: Page, opts: { seal?: boolean } = {}): Pr
 
   let backup = "";
   if (opts.seal) {
-    await page.getByRole("button", { name: "Seal my backup (shard B)" }).click();
+    await main(page).getByRole("button", { name: "Seal my backup (shard B)" }).click();
     await page.getByLabel(/^Password/).fill(PASSWORD);
     await page.getByLabel("Type it again").fill(PASSWORD);
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: "Seal and download" }).click(),
+      main(page).getByRole("button", { name: "Seal and download" }).click(),
     ]);
     const text = readFileSync((await download.path())!, "utf8");
     backup = text.split("\n").find((l) => l.startsWith("DBB2-")) ?? "";
@@ -60,6 +60,9 @@ export async function goTo(page: Page, name: "Vitals" | "Claim" | "Operate") {
   if (name !== "Operate") await chainSettled(page);
 }
 
+/** The page's own content. The Raven (fixed, outside #app) repeats some labels, e.g. "⚡ Throw the switch". */
+export const main = (page: Page) => page.locator("#app");
+
 export const badge = (page: Page) => page.getByTestId("state-badge");
 /** The app's own alerts (Next.js also has a route announcer with role="alert", outside #app). */
 export const alerts = (page: Page) => page.locator("#app").getByRole("alert");
@@ -72,20 +75,20 @@ export const headline = (page: Page) => page.getByRole("heading", { level: 1 });
 
 /** On Vitals: freeze the demo clock so assertions don't race a ticking day count. */
 export async function pause(page: Page) {
-  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await main(page).getByRole("button", { name: "Pause", exact: true }).click();
 }
-export const skipToGrace = (page: Page) => page.getByRole("button", { name: "Skip to grace" }).click();
-export const skipToRelease = (page: Page) => page.getByRole("button", { name: "Skip to release" }).click();
+export const skipToGrace = (page: Page) => main(page).getByRole("button", { name: "Skip to grace" }).click();
+export const skipToRelease = (page: Page) => main(page).getByRole("button", { name: "Skip to release" }).click();
 
 /** From Vitals, open the heir's invitation link (client-side, keeping the in-memory chain). */
 export async function openInvitation(page: Page) {
-  await page.getByRole("link", { name: /See the heir's invitation/ }).click();
+  await main(page).getByRole("link", { name: /See the heir's invitation/ }).click();
   await expect(headline(page)).toHaveText("You've been named.");
   await chainSettled(page);
 }
 
 export async function acceptInvitation(page: Page) {
-  await page.getByRole("button", { name: "Accept with Google" }).click();
+  await main(page).getByRole("button", { name: "Accept with Google" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Accepted as aisha@example.com." })).toBeVisible();
 }
 

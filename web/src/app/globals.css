@@ -44,6 +44,11 @@ main {
   }
 }
 
+/* the Raven sits over the bottom of the page on phones: leave room so it never hides the last control */
+@media (max-width: 600px) {
+  body[data-guide-open] { padding-bottom: 150px; }
+}
+
 /* printing: only an element marked data-print-only (the heir's card) is printed */
 @media print {
   body { background: #fff !important; }

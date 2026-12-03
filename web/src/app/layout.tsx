@@ -8,6 +8,7 @@ import { TopBar } from "@/components/TopBar";
 import { Toast } from "@/components/Toast";
 import { DeadBoltProvider } from "@/lib/store/DeadBoltProvider";
 import { PlatesCredit } from "@/components/PlatesCredit";
+import { Raven } from "@/components/Raven";
 
 const fell = IM_Fell_English({
   subsets: ["latin"],
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <PlatesCredit />
         <Toast />
+        <Raven />
         </DeadBoltProvider>
       </body>
     </html>

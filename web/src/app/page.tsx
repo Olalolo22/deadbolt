@@ -4,6 +4,7 @@ import { Etched, InkFilter } from "@/components/Etched";
 import { Scene } from "@/components/Scene";
 import { SewnSeam } from "@/components/SewnSeam";
 import { ShardChip } from "@/components/ShardChip";
+import { TourLink } from "@/components/TourLink";
 import ui from "@/components/ui.module.css";
 import styles from "./page.module.css";
 
@@ -29,9 +30,9 @@ export default function Anatomy() {
           do.
         </p>
         <div className={styles.ctas}>
-          <Link className={cx(ui.btn, ui.volt)} href="/table">
+          <TourLink className={cx(ui.btn, ui.volt)} href="/table">
             Run the 60-second experiment
-          </Link>
+          </TourLink>
           <a className={cx(ui.btn, ui.ghost)} href="#anatomy">
             See the anatomy
           </a>

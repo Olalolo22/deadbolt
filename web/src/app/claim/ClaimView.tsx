@@ -11,6 +11,7 @@ import { breakGlassOpen, heirSignIn, reanimate, type Revealed } from "@/lib/stor
 import { useDeadBolt, useRuntime } from "@/lib/store/DeadBoltProvider";
 import { lifecycleOf } from "@/lib/store/runtime";
 import { lightning } from "@/lib/ui/lightning";
+import { useGuideHandlers, usePublishFlags } from "@/lib/guide/bridge";
 import { toast } from "@/lib/ui/toast";
 import { fmtDur } from "@/lib/vitals";
 import styles from "./claim.module.css";
@@ -76,10 +77,10 @@ export function ClaimView() {
     toast(`Signed in as ${res.value} (simulated).`);
   }
 
-  async function onReanimate() {
+  async function onReanimate(cardText = card) {
     setError("");
     setBusy(true);
-    const res = await reanimate(rt, card);
+    const res = await reanimate(rt, cardText);
     setBusy(false);
     if (!res.ok) {
       setRevealed(null);
@@ -108,6 +109,18 @@ export function ClaimView() {
     setCard(a);
     setError("");
   }
+
+  usePublishFlags({ revealed: revealed !== null });
+  useGuideHandlers({
+    "claim.signIn": onSignIn,
+    // "Paste and reanimate": the demo heir's card, then the same Reanimate the heir would press
+    "claim.pasteAndReanimate": async () => {
+      const a = rt.vault?.demoShards?.a;
+      if (!a) return void toast("Nothing to dig up yet. Assemble a vault first.");
+      setCard(a);
+      await onReanimate(a);
+    },
+  });
 
   if (!ready) return <div className={styles.loading} aria-busy="true" />;
 
@@ -185,7 +198,7 @@ export function ClaimView() {
               </div>
             )}
 
-            <button type="button" className={`${ui.btn} ${ui.volt} ${styles.wide}`} onClick={() => void onReanimate()} disabled={busy}>
+            <button type="button" className={`${ui.btn} ${ui.volt} ${styles.wide}`} onClick={() => void onReanimate(card)} disabled={busy}>
               {busy ? "Reanimating…" : "Reanimate"}
             </button>
             <p className={styles.error} role="alert">

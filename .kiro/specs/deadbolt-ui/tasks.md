@@ -66,10 +66,11 @@
   - Done: `/claim`, `/invite` (code in the link's `#t=` fragment, never sent to a server), `/pulse` (state-aware copy, own-wallet fallback); pure views in `lib/heirPages.ts`, actions in `lib/store/claim.ts` and `lib/store/invite.ts`. E2E in `web/e2e/` (`npm run e2e`, CI job `web-e2e`), including a chain cut during grace.
   - _Requirements: 5.1–5.7, 5b.1–5b.6, 7.4_
 
-- [ ] 9a. Build the Raven guide
+- [x] 9a. Build the Raven guide
   - Port `guideFor()` as a pure function returning `{ text, label, action }`, with unit tests per route/state pair
   - Hush/bird toggle; keyboard and screen-reader friendly; reduced motion
   - Playwright: the full guided tour from the landing page to the reveal using only the Raven's button
+  - Done: `lib/guide/guide.ts` (pure, the prototype's copy; actions are data) with `guide.test.ts`; `lib/guide/bridge.ts` (pages publish their flags and register the actions they own); `components/Raven.tsx` in the layout. E2E: `e2e/raven.spec.ts` (the tour, hush/wake by keyboard, a cut chain).
   - _Requirements: 7b.1–7b.6_
 
 - [ ] 10. Implement the on-chain clock (live mode)

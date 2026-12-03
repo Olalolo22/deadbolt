@@ -1,0 +1,66 @@
+/* The Raven: fixed bottom-right, never over the page's main action (the body gets room at the bottom on phones). */
+.guide {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 65;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: min(390px, calc(100vw - 32px));
+  animation: rise 0.6s 1.9s both;
+}
+.bubble {
+  background: rgba(16, 22, 20, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--line-2);
+  border-radius: 16px 16px 4px 16px;
+  padding: 14px 16px 12px;
+  box-shadow: 0 24px 60px -24px #000;
+}
+.swapBox[data-swap="true"] { animation: rise 0.35s both; }
+.name { font: 400 0.64rem var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--volt); margin: 0 0 6px; }
+.name span { color: var(--muted); }
+.text { margin: 0 0 12px; font-size: 0.92rem; line-height: 1.45; color: var(--bone); }
+.actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.hush { color: var(--muted) !important; }
+.hush::before { content: ""; position: absolute; inset: 0 -8px; }
+.bird {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #0b0f0d;
+  border: 1px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 0 0 5px rgba(157, 255, 58, 0.05), 0 12px 30px -10px #000;
+}
+.bird svg { width: 40px; height: 40px; }
+.bird[data-hop="true"] { animation: hop 0.55s ease; }
+@keyframes hop {
+  30% { transform: translateY(-9px) rotate(-7deg); }
+  60% { transform: translateY(0) rotate(4deg); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 600px) {
+  .guide { left: 12px; right: 12px; max-width: none; }
+  .bubble { flex: 1; padding: 11px 13px 10px; }
+  .name { margin-bottom: 4px; }
+  .text { font-size: 0.86rem; margin-bottom: 9px; }
+  .do { padding: 8px 13px; font-size: 0.8rem; }
+  .bird { width: 48px; height: 48px; }
+  .bird svg { width: 34px; height: 34px; }
+}
+
+/* reduced motion: no entrance, no swap, no hop (globals.css also zeroes animations) */
+@media (prefers-reduced-motion: reduce) {
+  .guide, .swapBox[data-swap="true"], .bird[data-hop="true"] { animation: none; }
+}

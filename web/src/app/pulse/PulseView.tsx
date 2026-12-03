@@ -8,6 +8,7 @@ import { dayStamp, releaseAt } from "@/lib/lifecycle";
 import { checkIn } from "@/lib/store/manage";
 import { useDeadBolt, useRuntime } from "@/lib/store/DeadBoltProvider";
 import { lifecycleOf } from "@/lib/store/runtime";
+import { useGuideHandlers, usePublishFlags } from "@/lib/guide/bridge";
 import { toast } from "@/lib/ui/toast";
 import { shortAddr } from "../table/validate";
 import styles from "./pulse.module.css";
@@ -42,6 +43,9 @@ export function PulseView() {
     if (v) setDone({ day: dayStamp(v.born, rt.connection.seen), interval: v.intervalDays, wallet: via === "wallet" });
     if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(30);
   }
+
+  usePublishFlags({ pulsedHere: done !== null });
+  useGuideHandlers({ "pulse.checkIn": () => pulse("sponsored") });
 
   if (!ready) return <div className={styles.loading} aria-busy="true" />;
 

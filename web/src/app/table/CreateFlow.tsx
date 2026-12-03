@@ -16,6 +16,7 @@ import { useDeadBolt, useRuntime } from "@/lib/store/DeadBoltProvider";
 import type { Keepsakes } from "@/lib/store/runtime";
 import { newVault } from "@/lib/store/newVault";
 import type { Channel, IntervalDays } from "@/lib/store/vaultStore";
+import { useGuideHandlers, usePublishFlags } from "@/lib/guide/bridge";
 import { downloadText } from "@/lib/ui/download";
 import { lightning } from "@/lib/ui/lightning";
 import { prefersReducedMotion } from "@/lib/ui/motion";
@@ -202,6 +203,28 @@ export function CreateFlow() {
       setSealing(false);
     }
   }
+
+  // the Raven reads where we are and can press the same buttons the owner would
+  usePublishFlags({ step, forged: forged !== null, ownerSignedIn: owner !== null });
+  useGuideHandlers({
+    "table.sampleSecret": () => {
+      if (!secret.trim()) setSecret(kindInfo.sample);
+      setError(null);
+      setStep(2);
+    },
+    "table.sampleHeir": () => {
+      if (!heirName.trim()) setHeirName("Aisha Bello");
+      if (!heirEmail.trim()) setHeirEmail("aisha@example.com");
+      setError(null);
+      setStep(3);
+    },
+    "table.signIn": signIn,
+    "table.toStitch": () => {
+      setError(null);
+      setStep(4);
+    },
+    "table.throw": next,
+  });
 
   const legendText = [
     "What should outlive you?",
