@@ -7,6 +7,7 @@ import { EtchedBand } from "@/components/EtchedBand";
 import { ShardChip } from "@/components/ShardChip";
 import ui from "@/components/ui.module.css";
 import type { EcgMode } from "@/lib/ecg";
+import { inviteUrl } from "@/lib/keepsakes";
 import { dayStamp, type LifecycleState } from "@/lib/lifecycle";
 import { asOutbox, messageFor, type Block, type Mail } from "@/lib/messages";
 import { useDeadBolt, useRuntime } from "@/lib/store/DeadBoltProvider";
@@ -43,6 +44,7 @@ export function Head() {
         </div>
         <span
           className={styles.badge}
+          data-testid="state-badge"
           data-state={state}
           data-chain={dim(status)}
           aria-label={lastSeen ? `${BADGE_TEXT[state]}, last seen ${day}` : undefined}
@@ -164,7 +166,7 @@ export function ShardMap({ onChangeHeir }: { onChangeHeir: () => void }) {
   const state = useDeadBolt(stateOf);
   const sealed = useDeadBolt((r) => r.lastSealedBackup !== null);
   const pending = useDeadBolt((r) => r.keepsakes !== null);
-  const token = useDeadBolt((r) => r.vault?.inviteToken ?? "");
+  const inviteHref = useDeadBolt((r) => (r.vault ? inviteUrl("", r.vault.inviteToken) : "/invite"));
   const released = state === "RELEASED";
 
   return (
@@ -197,7 +199,7 @@ export function ShardMap({ onChangeHeir }: { onChangeHeir: () => void }) {
           <>{heir} hasn&apos;t accepted yet. Until they do, the chain can&apos;t release anything to them.</>
         )}
       </p>
-      <Link className={ui.link} href={token ? `/invite?t=${encodeURIComponent(token)}` : "/invite"}>
+      <Link className={ui.link} href={inviteHref}>
         See the heir&apos;s invitation →
       </Link>
     </div>

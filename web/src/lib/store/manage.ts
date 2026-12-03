@@ -138,6 +138,7 @@ export async function reseal(rt: DeadBoltRuntime, input: ResealInput): Promise<O
       heir: sameHeir ? v.heir : { accepted: false, account: null, address: null },
     });
     rt.lastSealedBackup = null;
+    rt.forgetHeirSession();
     rt.keepsakes = {
       shardA: created.shards.a,
       shardB: created.shards.b,

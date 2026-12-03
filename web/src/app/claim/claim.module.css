@@ -1,0 +1,134 @@
+/* Claim: a page you feel. The engraving is the page, with a scrim behind the words (design-system.md, imagery rule). */
+.scene {
+  padding: clamp(36px, 7vw, 70px) 0 60px;
+  --etch-size: cover;
+  --etch-pos: center 18%;
+  --etch-o: 0.5;
+  --etch-mask: linear-gradient(180deg, transparent, #000 10%, #000 70%, transparent);
+  --scrim: linear-gradient(180deg, rgba(7, 9, 10, 0.35), rgba(7, 9, 10, 0.55));
+}
+.head { margin-bottom: 28px; }
+.head h1 { font-size: clamp(2.2rem, 7vw, 4rem); margin: 0 0 12px; }
+.head p { color: var(--bone-2); text-shadow: 0 1px 12px #07090a; max-width: 56ch; margin: 0; }
+.head .kicker { color: var(--volt); }
+
+.claim { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 20px; align-items: start; }
+@media (max-width: 760px) { .claim { grid-template-columns: 1fr; } }
+
+/* the tombstone */
+.tomb {
+  position: relative;
+  min-height: 300px;
+  border-radius: 160px 160px 14px 14px;
+  background: linear-gradient(180deg, #2a302d, #171c1a 70%);
+  border: 1px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 50px 24px 34px;
+  box-shadow: inset 0 -30px 60px rgba(0, 0, 0, 0.5), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+.tomb::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -1px; height: 40px; background: radial-gradient(60% 100% at 50% 100%, #0a0f0c, transparent); }
+.tombTop { font: 400 0.7rem var(--f-mono); letter-spacing: 0.3em; color: var(--muted); }
+.tombName { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 12px 0; color: var(--bone); overflow-wrap: anywhere; }
+.tombMeta { font: 400 0.72rem var(--f-mono); color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* MOTION 4, the crack: when shard C releases, a violet crack runs down the stone, then splinters in three */
+.crack { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 6px var(--ether)); }
+.crack path {
+  fill: none;
+  stroke: var(--ether);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.3s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.crack path.branch { stroke-width: 1.2; opacity: 0.8; transition-duration: 0.5s; }
+.tomb[data-open] .crack path { stroke-dashoffset: 0; }
+.tomb[data-open] .crack path.b1 { transition-delay: 0.55s; }
+.tomb[data-open] .crack path.b2 { transition-delay: 0.85s; }
+.tomb[data-open] .crack path.b3 { transition-delay: 1.05s; }
+.tomb[data-open] { border-color: rgba(169, 155, 255, 0.5); }
+.tomb[data-open] .tombMeta { color: var(--ether); }
+.tomb[data-risen] { animation: shake 0.5s; }
+@keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+.panel { background: rgba(16, 22, 20, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(20px, 4vw, 34px); min-width: 0; }
+
+.field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; min-width: 0; }
+.field > label, .field > .label { font-size: 0.86rem; color: var(--bone-2); display: flex; align-items: center; gap: 8px; }
+.field input, .field textarea {
+  width: 100%;
+  background: #0c110f;
+  border: 1px solid var(--line-2);
+  color: var(--bone);
+  border-radius: var(--r-sm);
+  padding: 13px 14px;
+  font: 400 16px var(--f-body);
+  resize: vertical;
+}
+.field textarea, .field input[type="password"] { font-family: var(--f-mono); }
+.field input:focus, .field textarea:focus { outline: none; border-color: #5f9a24; box-shadow: 0 0 0 3px rgba(157, 255, 58, 0.12); }
+
+/* shard C, or the sentence that stands in for it */
+.released {
+  background: #0c110f;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-sm);
+  padding: 13px 14px;
+  font: 400 0.8rem/1.6 var(--f-mono);
+  color: var(--muted);
+  overflow-wrap: anywhere; /* sentences wrap at words, the shard breaks anywhere */
+}
+.released[data-hot] { color: var(--ether); border-style: solid; border-color: rgba(169, 155, 255, 0.5); word-break: break-all; }
+.released[data-blind] { color: var(--bone-2); border-color: var(--stitch); }
+
+.signin { margin: 4px 0 16px; }
+.wide { width: 100%; }
+.error { color: var(--stitch); font: 400 0.8rem var(--f-mono); min-height: 1.2em; margin: 12px 0 0; overflow-wrap: anywhere; }
+.demoNote { margin: 12px 0 0; font: 400 0.66rem/1.6 var(--f-mono); letter-spacing: 0.06em; color: var(--muted); }
+.small { font-size: 0.86rem; }
+
+/* break-glass: quiet, and works without the chain */
+.breakglass { margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--line-2); }
+.breakglass summary { cursor: pointer; color: var(--volt); font: 400 0.76rem var(--f-mono); list-style: none; min-height: 44px; display: flex; align-items: center; }
+.breakglass summary::-webkit-details-marker { display: none; }
+.breakglass summary::before { content: "+ "; white-space: pre; }
+.breakglass[open] summary::before { content: "− "; }
+.breakglass > p { margin: 10px 0 14px; color: var(--muted); }
+.limit { color: var(--bone-2); }
+
+/* what the heir was left */
+.reveal {
+  margin-top: 24px;
+  border: 1px solid var(--volt);
+  border-radius: var(--r);
+  padding: 26px;
+  background: rgba(157, 255, 58, 0.04);
+  box-shadow: 0 0 60px rgba(157, 255, 58, 0.08);
+  animation: rise 0.6s ease both;
+}
+.reveal h2 { font: 400 0.74rem var(--f-mono); color: var(--volt); text-transform: uppercase; letter-spacing: 0.18em; margin: 0 0 12px; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.letter {
+  background: #e9e1cf;
+  color: #15130f;
+  border-radius: 6px;
+  padding: clamp(22px, 5vw, 40px);
+  margin: 4px 0 14px;
+  box-shadow: 0 30px 60px -30px #000, inset 0 0 60px rgba(120, 100, 60, 0.12);
+  transform-origin: top center;
+  animation: unfold 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.letterMeta { font: 400 0.66rem var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6b6556; margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(21, 19, 15, 0.15); }
+.revealText { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: 400 clamp(1.08rem, 3.2vw, 1.26rem) / 1.65 var(--f-display); color: #15130f; }
+@keyframes unfold { from { opacity: 0; transform: perspective(900px) rotateX(-14deg) scaleY(0.94); } to { opacity: 1; transform: none; } }
+.revealNote { color: var(--muted); font-size: 0.86rem; margin: 0; }
+
+.loading { min-height: 50vh; }

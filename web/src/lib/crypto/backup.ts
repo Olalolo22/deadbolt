@@ -97,19 +97,11 @@ export async function openBackup(sealed: string, password: string): Promise<Open
 }
 
 /**
- * Break-glass: heir's card (A) + sealed backup (B) + password. No chain, no DeadBolt.
- * A DBB1 backup carries no vault copy, so the caller must pass `fallbackVault`.
- * Returns the plaintext bytes. Wrong password, or a card/backup from different vaults,
- * reveals nothing and gives the 5a.5 message.
+ * The second half of break-glass, for callers that open the backup themselves (the claim page checks for a
+ * retired backup in between). Card A + an opened backup. A DBB1 backup carries no vault copy, so the caller
+ * may pass `fallbackVault`. A card or backup from another vault reveals nothing and gives the 5a.5 message.
  */
-export async function breakGlass(
-  cardA: string,
-  sealed: string,
-  password: string,
-  fallbackVault?: EncryptedVault,
-): Promise<Bytes> {
-  const a = decodeShard(cardA);
-  const opened = await openBackup(sealed, password);
+export async function breakGlassOpened(a: Share, opened: OpenedBackup, fallbackVault?: EncryptedVault): Promise<Bytes> {
   const vault = opened.vault ?? fallbackVault;
   if (!vault) throw new CryptoError("bad-backup", COPY.badBackup);
   const key = rebuildKey(a, opened.shard);
@@ -123,4 +115,21 @@ export async function breakGlass(
   } finally {
     key.fill(0);
   }
+}
+
+/**
+ * Break-glass: heir's card (A) + sealed backup (B) + password. No chain, no DeadBolt.
+ * A DBB1 backup carries no vault copy, so the caller must pass `fallbackVault`.
+ * Returns the plaintext bytes. Wrong password, or a card/backup from different vaults,
+ * reveals nothing and gives the 5a.5 message.
+ */
+export async function breakGlass(
+  cardA: string,
+  sealed: string,
+  password: string,
+  fallbackVault?: EncryptedVault,
+): Promise<Bytes> {
+  const a = decodeShard(cardA);
+  const opened = await openBackup(sealed, password);
+  return breakGlassOpened(a, opened, fallbackVault);
 }

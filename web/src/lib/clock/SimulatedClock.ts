@@ -102,8 +102,11 @@ export class SimulatedClock implements ChainClock {
   }
 
   async lockShard(vaultId: string, shard: string, intervalMs: number, graceMs: number): Promise<void> {
+    // The lock starts when it is submitted. The vault's lastPulse is that same moment; reading the time after
+    // the pretend latency would start the chain's clock later than the vault's (the demo clock keeps ticking).
+    const at = this.t;
     await this.respond();
-    this.locked.set(vaultId, { shard, intervalMs, graceMs, lastPulse: this.t });
+    this.locked.set(vaultId, { shard, intervalMs, graceMs, lastPulse: at });
   }
 
   /** Put a lock back after a page reload (the simulated chain lives in memory). Not part of ChainClock. */

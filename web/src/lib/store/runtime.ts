@@ -57,6 +57,12 @@ export class DeadBoltRuntime {
   lastSealedBackup: string | null = null;
   /** Pieces waiting to be saved (card, sealed backup). Memory only. */
   keepsakes: Keepsakes | null = null;
+  /**
+   * The heir has signed in on the claim page (simulated), and the chain handed them shard C. Memory only:
+   * a reload forgets both, so the heir signs in again. Cleared whenever the vault is replaced or deleted.
+   */
+  heirSignedIn = false;
+  releasedC: string | null = null;
   private prevState: LifecycleState | null = null;
   private prevMissed = 0;
   private readonly transitionListeners = new Set<TransitionListener>();
@@ -95,6 +101,7 @@ export class DeadBoltRuntime {
       this.connection.reset(this.startMs);
     }
     this.keepsakes = null;
+    this.forgetHeirSession();
     this.resetWatch();
     this.ready = true;
     this.emit();
@@ -127,6 +134,7 @@ export class DeadBoltRuntime {
       }
       this.vault = v;
       this.lastSealedBackup = null;
+      this.forgetHeirSession();
       this.connection.reset(v.simNow);
       this.keepsakes = null;
       this.save();
@@ -138,6 +146,7 @@ export class DeadBoltRuntime {
   /** Install a new or resealed vault. Its clock position is the vault's own. */
   startVault(v: Vault): void {
     this.vault = v;
+    this.forgetHeirSession();
     this.clock.reset(v.simNow + v.unseen);
     this.connection.reset(v.simNow);
     this.save();
@@ -150,11 +159,18 @@ export class DeadBoltRuntime {
     this.vault = null;
     this.lastSealedBackup = null;
     this.keepsakes = null;
+    this.forgetHeirSession();
     this.resetWatch();
     this.clock.reset(this.clock.time);
     this.connection.reset(this.clock.time);
     clearVault(this.storage);
     this.emit();
+  }
+
+  /** A different or resealed vault: whoever signed in as the heir signs in again, and the old shard C is dropped. */
+  forgetHeirSession(): void {
+    this.heirSignedIn = false;
+    this.releasedC = null;
   }
 
   save(): boolean {

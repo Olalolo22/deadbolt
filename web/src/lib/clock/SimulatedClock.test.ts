@@ -57,6 +57,20 @@ describe("jumps", () => {
 });
 
 describe("ChainClock behaviour", () => {
+  it("a lock starts when it is submitted, even if the demo clock ticks while the chain answers", async () => {
+    const c = new SimulatedClock(T0, { readLatencyMs: 30 });
+    const ticking = setInterval(() => c.tick(10), 5); // 1 day/s keeps running during the pretend latency
+    try {
+      await c.lockShard("v", "DB1-3-ab", 30 * DAY, 14 * DAY);
+    } finally {
+      clearInterval(ticking);
+    }
+    expect(c.time).toBeGreaterThan(T0);
+    expect((await c.status("v")).lastPulse).toBe(T0);
+    // so a jump computed from the vault's own lastPulse releases on the chain too
+    c.jumpToRelease({ lastPulse: T0, intervalMs: 30 * DAY });
+    expect(await c.releasedShard("v")).toBe("DB1-3-ab");
+  });
   const I = 7 * DAY;
   it("locks C until release, refuses pulses after, resets on a pulse", async () => {
     const c = new SimulatedClock(T0);

@@ -124,6 +124,50 @@ jobs:
         run: npm test
 
   # ─────────────────────────────────────────────────────────────────────────
+  # Web app end-to-end (Playwright, 390px and 1366px, demo mode)
+  # Full run, chain cut during grace, break-glass, retired pieces.
+  # ─────────────────────────────────────────────────────────────────────────
+  web-e2e:
+    name: "Web (Playwright end-to-end)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npm run e2e:install
+
+      - name: End-to-end tests (builds and starts the app)
+        run: npm run e2e
+        env:
+          CI: "true"
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report/
+            web/test-results/
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────────────────────
   # Security Invariant Gate
   # Dedicated job that ONLY runs the Zero Early Release property tests.
   # This job is a required status check — no merge without it passing.

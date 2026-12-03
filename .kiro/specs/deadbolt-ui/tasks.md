@@ -38,15 +38,15 @@
   - Check the 20-second test at 390px: headline + lede + CTA above the fold
   - _Requirements: 1.1–1.8_
 
-- [ ] 7. Build the Operating Table
+- [x] 7. Build the Operating Table
   - [x] 7.1 Four-step form with the stepper, validation copy and the interval/channel radio cards
     - _Requirements: 2.1–2.5_
   - [x] 7.2 "Throw the switch": encrypt, split, animate, drop the plaintext and key, clear the input
     - _Requirements: 2.6–2.8_
   - [x] 7.3 Heir card (printable shard A) and the password-sealed owner backup (shard B, never unsealed); hand C to `ChainClock.lockShard`
     - Done: sealing, opening and break-glass combine in `lib/crypto/backup.ts` (DBB2, DBB1 still read); the printable heir card with the invite link, the "Seal my backup" form (10+ characters, typed twice) and the `lockShard` hand-off (`runtime.createVault`) are on `/table`. Shard B is kept in tab memory only and never saved unsealed.
-  - [ ] 7.4 Break-glass route on the claim page: heir card + sealed backup + password, no chain needed
-    - Left for task 9: the break-glass UI on `/claim`.
+  - [x] 7.4 Break-glass route on the claim page: heir card + sealed backup + password, no chain needed
+    - Done: the "break-glass route" on `/claim` (`lib/store/claim.ts` `breakGlassOpen`, which never touches the chain), with the trade-off stated and a "Paste the backup sealed in this demo" helper (`runtime.lastSealedBackup`). E2E: works with the chain cut.
     - Unit test: seal/open round-trip; wrong password and wrong-vault backups reveal nothing (done: `backup.test.ts`)
     - _Requirements: 5a.1–5a.6_
     - Invariant test: mocked `fetch` never receives plaintext, the key, A or B (done: `lib/crypto/invariants.test.ts`, and the create path in `lib/store/create.test.ts`)
@@ -57,12 +57,13 @@
   - Transition side effects: log, toast, and the flash on RELEASED
   - _Requirements: 3.1–3.9, 4.7, 7.2_
 
-- [ ] 9. Build the claim page and the end-to-end demo
+- [x] 9. Build the claim page and the end-to-end demo
   - Tombstone (crack when released), shard A input, released shard C box, Reanimate → reveal
   - Error copy for invalid, duplicate and wrong-vault shards
   - Heir invitation page `/invite` (code from the card), "Accept with Google", accepted/invited status on Vitals
   - Claim requires the heir's sign-in; `accept_heir` and the heir check in `seal_approve`; the never-accepted path points to break-glass
   - Playwright E2E at 390px and 1366px: full run in under 120 s of simulated time
+  - Done: `/claim`, `/invite` (code in the link's `#t=` fragment, never sent to a server), `/pulse` (state-aware copy, own-wallet fallback); pure views in `lib/heirPages.ts`, actions in `lib/store/claim.ts` and `lib/store/invite.ts`. E2E in `web/e2e/` (`npm run e2e`, CI job `web-e2e`), including a chain cut during grace.
   - _Requirements: 5.1–5.7, 5b.1–5b.6, 7.4_
 
 - [ ] 9a. Build the Raven guide
@@ -81,7 +82,7 @@
   - [x] `reading` / `ok` / `unreachable` with a shared banner (`ChainBanner`); the "last seen" day is in `runtime.display()`, the badge itself arrives with Vitals (task 8)
   - [x] Derive state only from the last chain answer; refuse writes while not `ok` (`runtime.write`); back-off retries + "Try again"
   - [x] Demo "Cut the chain" switch (`ChainToggle`, in the top bar)
-  - [ ] Claim page: "can't tell yet, won't guess" plus the break-glass pointer (needs task 9)
+  - [x] Claim page: "can't tell yet, won't guess" plus the break-glass pointer
   - [x] Tests: a read failure during GRACE past the release time never renders RELEASED (`store/runtime.test.ts`)
   - _Requirements: 6c.1–6c.7_
 
@@ -103,7 +104,7 @@
   - [x] Reseal and destroy behind "Prove it's you" (sealed backup + password, checked against `manageHash`); interval and check-in need only the signature
   - [x] Retired card / backup / invitation fingerprints recorded on reseal (`lib/store/retired.ts`)
   - [x] After reseal, route to the keepsakes step (new card, new backup)
-  - [ ] Retired card / backup / invitation messages on Claim, break-glass and `/invite` (needs task 9)
+  - [x] Retired card / backup / invitation messages on Claim, break-glass and `/invite`
   - [ ] Move `set_interval`, `reseal` (bumps `version`), `destroy`; `seal_approve` checks the current version (live mode, needs 10)
   - _Requirements: 5c.1–5c.9_
 

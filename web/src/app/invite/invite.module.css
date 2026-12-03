@@ -1,0 +1,38 @@
+/* The invitation: a calm paper letter. Nothing to do but one tap. */
+.invite {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: clamp(36px, 8vw, 80px) 0 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.letter {
+  background: #e9e1cf;
+  color: #15130f;
+  border-radius: 6px;
+  padding: clamp(22px, 5vw, 40px);
+  text-align: left;
+  width: 100%;
+  margin: 6px 0 24px;
+  box-shadow: 0 30px 60px -30px #000, inset 0 0 60px rgba(120, 100, 60, 0.12);
+}
+.head { font-size: clamp(2.2rem, 8vw, 3.4rem); margin: 0 0 16px; color: #15130f; overflow-wrap: anywhere; }
+.body { font: 400 1.08rem/1.6 var(--f-display); color: #15130f; }
+.body p { margin: 0 0 12px; }
+.body ul { margin: 0 0 12px; padding-left: 20px; }
+.body li { margin-bottom: 6px; }
+.error { color: var(--stitch); font: 400 0.8rem var(--f-mono); min-height: 1.2em; margin: 12px 0 0; }
+.done {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--volt);
+  border-radius: var(--r-sm);
+  background: rgba(157, 255, 58, 0.05);
+  color: var(--bone);
+  animation: rise 0.4s both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.demoNote { margin: 12px 0 0; font: 400 0.66rem/1.6 var(--f-mono); letter-spacing: 0.06em; color: var(--muted); }
+.loading { min-height: 50vh; }
