@@ -30,6 +30,7 @@ const vault = (over: Partial<Vault> = {}): Vault => ({
   owner: null,
   heir: { accepted: false, account: null, address: null },
   inviteToken: "ab",
+  manageHash: "",
   outbox: [],
   retired: { cards: [], backups: [], invites: [] },
   log: [],

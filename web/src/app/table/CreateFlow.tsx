@@ -7,11 +7,13 @@ import { ShardChip } from "@/components/ShardChip";
 import { Stepper } from "@/components/Stepper";
 import ui from "@/components/ui.module.css";
 import { checkPassword, sealBackup } from "@/lib/crypto/backup";
+import { manageHashOf } from "@/lib/crypto/proof";
 import { COPY as CRYPTO_COPY, CryptoError } from "@/lib/crypto/errors";
-import { createVault, type EncryptedVault } from "@/lib/crypto/vault";
+import { createVault } from "@/lib/crypto/vault";
 import { claimUrl, inviteUrl, backupFileText, BACKUP_FILENAME } from "@/lib/keepsakes";
 import { GRACE_DAYS, MISSES_TO_GRACE, worstCaseDays } from "@/lib/lifecycle";
 import { useDeadBolt, useRuntime } from "@/lib/store/DeadBoltProvider";
+import type { Keepsakes } from "@/lib/store/runtime";
 import { newVault } from "@/lib/store/newVault";
 import type { Channel, IntervalDays } from "@/lib/store/vaultStore";
 import { downloadText } from "@/lib/ui/download";
@@ -40,11 +42,22 @@ interface Forged {
   claimUrl: string;
 }
 
+function forgedFrom(k: Keepsakes): Forged {
+  return {
+    heirName: k.heirName,
+    shardA: k.shardA,
+    inviteUrl: inviteUrl(window.location.origin, k.inviteToken),
+    claimUrl: claimUrl(window.location.origin),
+  };
+}
+
 export function CreateFlow() {
   const rt = useRuntime();
   const hasVault = useDeadBolt((r) => r.vault !== null);
 
-  const [step, setStep] = useState(1);
+  // After a reseal (or "seal one first" on Vitals) the owner is sent here with the new pieces waiting in memory.
+  const waiting = rt.keepsakes?.caption ? rt.keepsakes : null;
+  const [step, setStep] = useState(waiting ? 4 : 1);
   const [kind, setKind] = useState<Kind>("letter");
   const [secret, setSecret] = useState("");
   const [heirName, setHeirName] = useState("");
@@ -54,13 +67,11 @@ export function CreateFlow() {
   const [owner, setOwner] = useState<{ account: string; address: string } | null>(null);
   const [error, setError] = useState<FlowError | null>(null);
 
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [forged, setForged] = useState<Forged | null>(null);
-  const [ctBytes, setCtBytes] = useState(0);
+  const [phase, setPhase] = useState<Phase>(waiting ? "done" : "idle");
+  const [forged, setForged] = useState<Forged | null>(() => (waiting ? forgedFrom(waiting) : null));
+  const [ctBytes, setCtBytes] = useState(waiting ? waiting.vault.ct.length / 2 : 0);
 
-  // Shard B stays in this tab's memory, never in storage, until it leaves inside the password-sealed backup.
-  const shardB = useRef<string | null>(null);
-  const lockedVault = useRef<EncryptedVault | null>(null);
+  // Shard B stays in this tab's memory (rt.keepsakes), never in storage, until it leaves inside the password-sealed backup.
   const [sealOpen, setSealOpen] = useState(false);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
@@ -77,14 +88,6 @@ export function CreateFlow() {
     }
     legend.current?.focus();
   }, [step]);
-  useEffect(
-    () => () => {
-      shardB.current = null; // leaving the page forgets shard B
-      lockedVault.current = null;
-    },
-    [],
-  );
-
   const busy = phase === "working" || phase === "charged" || phase === "live";
   const values = { secret, heirName, heirEmail, signedIn: owner !== null };
   const kindInfo = KINDS[kind];
@@ -117,6 +120,7 @@ export function CreateFlow() {
         vault: created.vault,
         owner,
         shards: { a: created.shards.a, c: created.shards.c },
+        manageHash: await manageHashOf(created.shards.b),
         born: Date.now(),
       });
       // 2. hand shard C to the chain clock. If the chain can't be reached nothing is created.
@@ -128,8 +132,13 @@ export function CreateFlow() {
         return;
       }
       // 3. the plaintext is gone from the page; only the sealed pieces remain
-      shardB.current = created.shards.b;
-      lockedVault.current = created.vault;
+      rt.keepsakes = {
+        shardA: created.shards.a,
+        shardB: created.shards.b,
+        vault: created.vault,
+        heirName: v.heirName,
+        inviteToken: v.inviteToken,
+      };
       setSecret("");
       setCtBytes(created.vault.ct.length / 2);
       setForged({
@@ -172,12 +181,11 @@ export function CreateFlow() {
     setSealErr("");
     const problem = checkPassword(pw, pw2);
     if (problem) return setSealErr(problem);
-    const b = shardB.current;
-    const locked = lockedVault.current;
-    if (!b || !locked) return setSealErr("Shard B is no longer on this page, so there is nothing to seal.");
+    const k = rt.keepsakes;
+    if (!k) return setSealErr("Shard B is no longer in this tab, so there is nothing to seal. Use the backup file you saved.");
     setSealing(true);
     try {
-      const sealed = await sealBackup({ shardB: b, vault: locked }, pw);
+      const sealed = await sealBackup({ shardB: k.shardB, vault: k.vault }, pw);
       rt.lastSealedBackup = sealed;
       downloadText(BACKUP_FILENAME, backupFileText(sealed));
       rt.log("Owner backup sealed with a password. DeadBolt never saw the password.", "v");
@@ -215,7 +223,9 @@ export function CreateFlow() {
           : "destroyed · only shards remain";
 
   const caption =
-    phase === "working"
+    waiting?.caption && phase === "done"
+      ? waiting.caption
+      : phase === "working"
       ? "Encrypting, splitting and handing shard C to the chain clock…"
       : phase === "done"
         ? `Plaintext encrypted (${ctBytes} bytes). Key split and wiped. It's alive.`

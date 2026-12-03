@@ -1,0 +1,13 @@
+.cut {
+  position: relative;
+  min-height: 44px;
+  background: #151d1a;
+  border: 1px solid var(--line-2);
+  color: var(--bone-2);
+  font: 500 0.78rem var(--f-mono);
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cut:hover { border-color: var(--bone-2); }
+.cut[aria-pressed="true"] { background: var(--stitch); border-color: var(--stitch); color: #fff; }

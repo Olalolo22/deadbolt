@@ -119,6 +119,30 @@ export class SimulatedClock implements ChainClock {
     return { lastPulse: l.lastPulse };
   }
 
+  async setCheckInInterval(vaultId: string, intervalMs: number): Promise<{ lastPulse: number }> {
+    await this.respond();
+    const l = this.need(vaultId);
+    if (!canCheckIn(this.stateOf(l))) throw new Error("Already released. Nothing can be changed now.");
+    l.intervalMs = intervalMs;
+    l.lastPulse = this.t; // a signed change is also a check-in
+    return { lastPulse: l.lastPulse };
+  }
+
+  async reseal(vaultId: string, newShard: string): Promise<{ lastPulse: number }> {
+    await this.respond();
+    const l = this.need(vaultId);
+    if (!canCheckIn(this.stateOf(l))) throw new Error("Already released. Nothing can be changed now.");
+    l.shard = newShard; // the old piece is gone: only the current version can ever be released
+    l.lastPulse = this.t;
+    return { lastPulse: l.lastPulse };
+  }
+
+  async destroy(vaultId: string): Promise<void> {
+    await this.respond();
+    this.need(vaultId);
+    this.locked.delete(vaultId);
+  }
+
   async status(vaultId: string): Promise<{ lastPulse: number; released: boolean }> {
     await this.respond();
     const l = this.need(vaultId);

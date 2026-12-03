@@ -52,7 +52,7 @@
     - Invariant test: mocked `fetch` never receives plaintext, the key, A or B (done: `lib/crypto/invariants.test.ts`, and the create path in `lib/store/create.test.ts`)
     - _Requirements: 2.9–2.11_
 
-- [ ] 8. Build Vitals
+- [x] 8. Build Vitals
   - Monitor + HUD, PulseButton (urgent and disabled states), LifecycleTrack, ShardMap, LabNotebook, time-warp controls
   - Transition side effects: log, toast, and the flash on RELEASED
   - _Requirements: 3.1–3.9, 4.7, 7.2_
@@ -92,16 +92,19 @@
   - _Requirements: 6a.1–6a.7_
 
 - [ ] 10b. Messages
-  - Templates for `r1`, `r2`, `grace`, `release` (owner copy in the Raven's voice; the heir notice gentle and plain)
-  - One message per event per check-in cycle; grace alarms daily on every channel
-  - Outbox on Vitals in demo mode
+  - [x] Templates for `r1`, `r2`, `grace`, `release` (owner copy in the Raven's voice; the heir notice gentle and plain): `lib/messages.ts`
+  - [x] One message per event per check-in cycle; the grace alarm is one outbox entry that says it repeats daily on every channel; nothing is queued unless the chain reported the state
+  - [x] Outbox on Vitals in demo mode
+  - [ ] Live mode: the worker that watches the chain and really sends (needs 10)
   - _Requirements: 6b.1–6b.6_
 
 - [ ] 10c. Manage vault
-  - "Manage vault" card on Vitals: interval, change heir or contents (reseal), destroy with inline confirm
-  - Move `set_interval`, `reseal` (bumps `version`), `destroy`; `seal_approve` checks the current version
-  - Retired card / backup / invitation messages on Claim, break-glass and `/invite`
-  - After reseal, route to the keepsakes step (new card, new backup)
+  - [x] "Manage vault" card on Vitals: interval, change heir or contents (reseal), destroy with inline confirm
+  - [x] Reseal and destroy behind "Prove it's you" (sealed backup + password, checked against `manageHash`); interval and check-in need only the signature
+  - [x] Retired card / backup / invitation fingerprints recorded on reseal (`lib/store/retired.ts`)
+  - [x] After reseal, route to the keepsakes step (new card, new backup)
+  - [ ] Retired card / backup / invitation messages on Claim, break-glass and `/invite` (needs task 9)
+  - [ ] Move `set_interval`, `reseal` (bumps `version`), `destroy`; `seal_approve` checks the current version (live mode, needs 10)
   - _Requirements: 5c.1–5c.9_
 
 - [ ] 11. Implement pulse channels

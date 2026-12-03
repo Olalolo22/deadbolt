@@ -13,6 +13,8 @@ export interface NewVaultInput {
   owner: { account: string; address: string };
   /** Demo only: A for the heir's card, C for the simulated chain's lock. */
   shards: { a: string; c: string };
+  /** From manageHashOf(shard B). */
+  manageHash: string;
   born: number;
 }
 
@@ -38,6 +40,7 @@ export function newVault(i: NewVaultInput): Vault {
     unseen: 0,
     owner: i.owner,
     heir: { accepted: false, account: null, address: null },
+    manageHash: i.manageHash,
     inviteToken: toHex(randomBytes(16)),
     outbox: [],
     retired: { cards: [], backups: [], invites: [] },

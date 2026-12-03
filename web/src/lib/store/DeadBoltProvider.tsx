@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { lightning } from "../ui/lightning";
+import { toast } from "../ui/toast";
 import { DeadBoltRuntime } from "./runtime";
 
 /** Pages that read the chain (requirement 6c.1). */
@@ -43,6 +45,19 @@ export function DeadBoltProvider({ children }: { children: ReactNode }) {
       rt.dispose();
     };
   }, [rt]);
+
+  // state changes: a toast, and the lightning flash on release (never for a chain we couldn't read)
+  useEffect(
+    () =>
+      rt.onTransition((_from, to) => {
+        if (to === "FLATLINE") toast(`Missed a check-in. ${rt.vault?.channel ?? "Your"} reminder sent.`);
+        if (to === "RELEASED") {
+          lightning();
+          toast("Shard C released. The heir can now claim.");
+        }
+      }),
+    [rt],
+  );
 
   // every chain page opens with a read
   useEffect(() => {

@@ -3,7 +3,8 @@
 import { ChainUnreachableError } from "../clock/ChainClock";
 import { ChainConnection, type ChainEvent, type WriteGuard } from "../clock/connection";
 import { SimulatedClock, type SimulatedClockOptions } from "../clock/SimulatedClock";
-import { DAY, GRACE_MS, dayStamp, headline, missedCount, type LifecycleInput, type LifecycleState } from "../lifecycle";
+import { DAY, GRACE_DAYS, GRACE_MS, MISSES_TO_GRACE, dayStamp, headline, missedCount, type LifecycleInput, type LifecycleState } from "../lifecycle";
+import { queueMessages } from "../messages";
 import { clearVault, defaultStorage, loadVault, saveVault, type LogEntry, type StorageLike, type Vault } from "./vaultStore";
 
 const LOG_CAP = 60;
@@ -26,6 +27,22 @@ export interface DisplayState {
   lastSeenDay: string;
 }
 
+/**
+ * The pieces the owner still has to save after creating or resealing a vault. In this tab's memory only:
+ * shard B is never written to storage unsealed, so a reload forgets it (security-invariants.md, section 6).
+ */
+export interface Keepsakes {
+  shardA: string;
+  shardB: string;
+  vault: { iv: string; ct: string };
+  heirName: string;
+  inviteToken: string;
+  /** Shown on the keepsakes step instead of the usual caption (after a reseal). */
+  caption?: string;
+}
+
+export type TransitionListener = (from: LifecycleState, to: LifecycleState) => void;
+
 export type WriteResult<T> = { ok: true; value: T } | Extract<WriteGuard, { ok: false }>;
 
 export const intervalMsOf = (v: Pick<Vault, "intervalDays">): number => v.intervalDays * DAY;
@@ -38,6 +55,11 @@ export class DeadBoltRuntime {
   ready = false;
   /** The last sealed backup made in this tab (memory only). Lets the demo claim page offer to paste it. */
   lastSealedBackup: string | null = null;
+  /** Pieces waiting to be saved (card, sealed backup). Memory only. */
+  keepsakes: Keepsakes | null = null;
+  private prevState: LifecycleState | null = null;
+  private prevMissed = 0;
+  private readonly transitionListeners = new Set<TransitionListener>();
   private readonly storage: StorageLike | null;
   private readonly startMs: number;
   private readonly listeners = new Set<() => void>();
@@ -72,6 +94,8 @@ export class DeadBoltRuntime {
       this.clock.reset(this.startMs);
       this.connection.reset(this.startMs);
     }
+    this.keepsakes = null;
+    this.resetWatch();
     this.ready = true;
     this.emit();
   }
@@ -104,7 +128,9 @@ export class DeadBoltRuntime {
       this.vault = v;
       this.lastSealedBackup = null;
       this.connection.reset(v.simNow);
+      this.keepsakes = null;
       this.save();
+      this.resetWatch();
       this.emit();
     });
   }
@@ -115,6 +141,7 @@ export class DeadBoltRuntime {
     this.clock.reset(v.simNow + v.unseen);
     this.connection.reset(v.simNow);
     this.save();
+    this.resetWatch();
     this.emit();
   }
 
@@ -122,6 +149,8 @@ export class DeadBoltRuntime {
   clearVault(): void {
     this.vault = null;
     this.lastSealedBackup = null;
+    this.keepsakes = null;
+    this.resetWatch();
     this.clock.reset(this.clock.time);
     this.connection.reset(this.clock.time);
     clearVault(this.storage);
@@ -141,7 +170,56 @@ export class DeadBoltRuntime {
     this.clock.tick(realDtMs);
     this.connection.observe(this.clock.time);
     this.syncVault();
+    this.watch();
     this.emit();
+  }
+
+  /** Redraw subscribers after a change made through the public API. */
+  touch(): void {
+    this.syncVault();
+    this.watch();
+    this.emit();
+  }
+
+  onTransition(fn: TransitionListener): () => void {
+    this.transitionListeners.add(fn);
+    return () => this.transitionListeners.delete(fn);
+  }
+
+  private resetWatch() {
+    const d = this.display();
+    this.prevState = d ? d.state : null;
+    this.prevMissed = d ? d.missed : 0;
+  }
+
+  /**
+   * State changes, notebook lines and messages. Everything here comes from the displayed state, which comes
+   * only from the last chain answer. So a chain we can't read causes no transition and no message.
+   */
+  private watch() {
+    const v = this.vault;
+    const d = this.display();
+    if (!v || !d) {
+      this.prevState = null;
+      return;
+    }
+    if (this.prevState && d.state !== this.prevState) this.onChange(this.prevState, d.state);
+    if (d.state === "FLATLINE" && d.missed > this.prevMissed && d.missed > 1) {
+      this.log(`Missed check-in ${d.missed} of ${MISSES_TO_GRACE}. Reminder sent via ${v.channel}.`, "r");
+    }
+    this.prevState = d.state;
+    this.prevMissed = d.missed;
+    if (this.connection.status === "ok") queueMessages(v, d.state, d.missed);
+  }
+
+  private onChange(from: LifecycleState, to: LifecycleState) {
+    const v = this.vault;
+    if (!v) return;
+    if (to === "FLATLINE") this.log(`Missed check-in 1 of ${MISSES_TO_GRACE}. Reminder sent via ${v.channel}.`, "r");
+    if (to === "GRACE") this.log(`${MISSES_TO_GRACE} missed check-ins in a row. Grace period open: ${GRACE_DAYS} days, alarms on every channel.`, "r");
+    if (to === "RELEASED") this.log("Chain clock passed the deadline. Shard C released.", "e");
+    if (to === "ALIVE" && from !== "ALIVE") this.log("Subject revived. Timer reset.", "v");
+    this.transitionListeners.forEach((l) => l(from, to));
   }
 
   private syncVault() {

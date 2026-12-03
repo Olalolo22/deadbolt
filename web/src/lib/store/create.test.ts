@@ -2,6 +2,7 @@
 // clock, save, seal. Checks the invariants (security-invariants.md sections 1 and 6) on what it produced.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openBackup, sealBackup } from "../crypto/backup";
+import { manageHashOf } from "../crypto/proof";
 import { createVault, decodeShard, decryptSecret, rebuildKey } from "../crypto/vault";
 import { DAY } from "../lifecycle";
 import { newVault } from "./newVault";
@@ -27,6 +28,7 @@ async function build(intervalDays: 7 | 30 | 90 = 30) {
     vault: created.vault,
     owner,
     shards: { a: created.shards.a, c: created.shards.c },
+    manageHash: await manageHashOf(created.shards.b),
     born: T0,
   });
   return { created, v };

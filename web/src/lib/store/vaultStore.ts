@@ -31,6 +31,11 @@ export interface Vault {
   owner: { account: string; address: string } | null;
   heir: { accepted: boolean; account: string | null; address: string | null };
   inviteToken: string;
+  /**
+   * SHA-256(SHA-256(shard B)). Lets the owner prove they hold the sealed backup (reseal, destroy) without
+   * the vault ever keeping shard B. Empty on a save made before this existed: such a vault can't prove it.
+   */
+  manageHash: string;
   outbox: Record<string, unknown>[];
   retired: { cards: string[]; backups: string[]; invites: string[] };
   log: LogEntry[];
@@ -102,6 +107,7 @@ export function migrateVault(raw: unknown): Vault | null {
       account: str(heir.account) ? heir.account : null,
       address: str(heir.address) ? heir.address : null,
     },
+    manageHash: str(raw.manageHash) ? raw.manageHash : "",
     inviteToken: str(raw.inviteToken) && raw.inviteToken ? raw.inviteToken : toHex(randomBytes(16)),
     outbox: Array.isArray(raw.outbox) ? raw.outbox.filter(isObj) : [],
     retired: { cards: strs(retired.cards), backups: strs(retired.backups), invites: strs(retired.invites) },

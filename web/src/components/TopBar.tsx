@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./TopBar.module.css";
 import { DemoPill } from "./DemoPill";
-import { ChainToggle } from "./ChainToggle";
 import { ChainBanner } from "./ChainBanner";
 
 const NAV = [
@@ -42,7 +41,6 @@ export function TopBar() {
       </nav>
 
       <DemoPill />
-      <ChainToggle />
       <ChainBanner />
     </header>
   );
