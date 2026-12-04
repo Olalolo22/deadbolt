@@ -141,7 +141,7 @@ and a demo mode that compresses time for judging. All cryptography that touches 
 
 1. Vitals SHALL show a "Manage vault" card with exactly three actions: change the check-in interval, change the heir or contents, and destroy.
 2. Every change SHALL be signed by the owner's address and SHALL also count as a check-in; the UI SHALL say so.
-3. WHEN the owner changes the interval THEN the new interval SHALL apply from that moment.
+3. WHEN the owner changes the interval THEN the new interval SHALL apply from that moment, unless it would bring the release time earlier than it already is. IF the new interval's release time (now + 3 × new interval + 14 days) is earlier than the current release time THEN the chain SHALL refuse the change, nothing SHALL change, and the UI SHALL say a shorter interval is possible once it no longer brings the release earlier. Reason: changing the interval needs only the owner's sign-in, and a stolen sign-in may only delay a release (security-invariants.md, section 5). Lengthening the interval is always allowed before release.
 4. WHEN the owner changes the heir or the contents THEN the system SHALL seal the vault again in the browser (new key, new pieces, new invitation code), because DeadBolt holds no copy. The owner SHALL re-enter the contents.
 5. AFTER a reseal, the old card, the old sealed backup and the old invitation SHALL open nothing, and each SHALL say so in plain words if used. The chain SHALL refuse to release any piece of an older version.
 6. IF the heir's email is unchanged THEN their acceptance SHALL carry over; otherwise the new heir SHALL accept their new card.

@@ -98,7 +98,7 @@ Messages never contain secrets, shards or the invitation code. The prototype sho
 
 A "Manage vault" card on Vitals, with three things and nothing else:
 
-1. **Check in every 7 / 30 / 90 days.** Changes apply at once.
+1. **Check in every 7 / 30 / 90 days.** A longer interval applies at once. A shorter one applies at once too, unless it would bring the release earlier than it already is: then the chain refuses it, nothing changes, and the card says a shorter interval becomes possible once it no longer brings the release earlier. Changing the interval needs only the owner's sign-in, and a stolen sign-in may only delay a release (security-invariants.md, section 5).
 2. **Change your heir or what's inside.** DeadBolt never kept a copy, so the owner seals it again (pastes or rewrites the contents). New key, new pieces. The old card, the old backup and the old invitation are retired, and they say so plainly if anyone tries them ("That card was retired…", "This invitation is no longer active."). Same heir email: they stay accepted. New email: the new heir must accept. Afterwards the owner lands on the keepsakes step to print the new card and save a new backup.
 3. **Destroy this vault**, behind an inline confirm (never a browser pop-up): "This can't be undone."
 

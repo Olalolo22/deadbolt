@@ -2,7 +2,7 @@
 # Publish the DeadBolt Move package to Sui testnet and print its package id.
 #
 #   move/scripts/publish-testnet.sh            # uses the active `sui client` address
-#   GAS_BUDGET=300000000 move/scripts/publish-testnet.sh
+#   GAS_BUDGET=2000000000 move/scripts/publish-testnet.sh   # budget in MIST (1 SUI = 1,000,000,000 MIST)
 #
 # What it does, in order:
 #   1. refuses to run unless the active environment is testnet (it never switches it for you);
@@ -16,7 +16,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 SUI="${SUI:-sui}"
-GAS_BUDGET="${GAS_BUDGET:-200000000}" # 0.2 SUI, in MIST
+# 1.50 SUI, in MIST. A dry run put the publish at about 1.06 SUI; the budget is a ceiling, only what is used is charged.
+GAS_BUDGET="${GAS_BUDGET:-1500000000}"
 
 command -v "$SUI" >/dev/null || { echo "sui CLI not found (set SUI=/path/to/sui)." >&2; exit 1; }
 
@@ -47,7 +48,20 @@ echo "Running the Move tests first…"
 "$SUI" move test
 
 echo "Publishing…"
-out="$("$SUI" client publish --gas-budget "$GAS_BUDGET" --json)"
+errfile="$(mktemp)"
+trap 'rm -f "$errfile"' EXIT
+# Capture the exit code ourselves: under `set -e` a failed publish would otherwise exit with no message.
+set +e
+out="$("$SUI" client publish --gas-budget "$GAS_BUDGET" --json 2>"$errfile")"
+code=$?
+set -e
+if [ "$code" -ne 0 ]; then
+  echo "" >&2
+  echo "sui client publish failed (exit $code). Nothing was recorded." >&2
+  [ -s "$errfile" ] && { echo "--- error ---" >&2; cat "$errfile" >&2; }
+  [ -n "$out" ] && { echo "--- output ---" >&2; echo "$out" >&2; }
+  exit "$code"
+fi
 
 mkdir -p deployments
 PUBLISH_JSON="$out" ADDR="$addr" python3 - <<'PY'
@@ -55,7 +69,7 @@ import json, os, sys, datetime
 out = json.loads(os.environ["PUBLISH_JSON"])
 status = out.get("effects", {}).get("status", {})
 if status.get("status") != "success":
-    sys.exit(f"Publish failed: {status}")
+    sys.exit(f"Publish failed on chain: {status.get('error') or status}")
 changes = out.get("objectChanges", [])
 package = next(c["packageId"] for c in changes if c.get("type") == "published")
 cap = next((c["objectId"] for c in changes if c.get("type") == "created" and c.get("objectType", "").endswith("::package::UpgradeCap")), None)

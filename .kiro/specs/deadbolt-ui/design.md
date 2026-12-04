@@ -142,7 +142,8 @@ interface Vault {
   testnet today, with independent key servers in a t-of-n setup as the fallback.
 - Whoever holds the sealed backup **and** its password, **plus** the heir's card (break-glass, by design).
 - Nobody else: not DeadBolt, not Google, not Mysten. Google + Enoki's salt could sign as the owner, which only lets
-  them check in or change the interval (delay); reseal and destroy also need proof of shard B.
+  them check in or change the interval (delay); `set_interval` refuses any change that would bring the release
+  earlier, and reseal and destroy also need proof of shard B.
 
 The Move package is made immutable after audit (`sui::package::make_immutable` destroys the UpgradeCap), so the
 release rule can never be changed, at the cost of no later bug fixes.
@@ -209,11 +210,17 @@ interface ChainView { status: ChainStatus; lastSeen?: { state: State; lastPulse:
 
 ```move
 // Vault gains: version: u64 (starts at 1)
+/// Signature only, so it may never bring the release earlier: a stolen sign-in can only delay a release
+/// (security-invariants.md, section 5). Lengthening is always allowed before release; shortening only once
+/// the shorter schedule's release time is no earlier than the current one.
 public fun set_interval(v: &mut Vault, interval_ms: u64, clock: &Clock, ctx: &TxContext) {
     assert!(ctx.sender() == v.owner, ENotOwner);
-    assert!(clock.timestamp_ms() < release_at(v), EReleased);
+    assert_interval(interval_ms);                        // 7, 30 or 90 days
+    let now = clock.timestamp_ms();
+    assert!(now < release_at(v), EReleased);
+    assert!(now + 3 * interval_ms + GRACE_MS >= release_at(v), EWouldShorten);
     v.interval_ms = interval_ms;
-    v.last_pulse_ms = clock.timestamp_ms(); // a signed change is also a check-in
+    v.last_pulse_ms = now; // a signed change is also a check-in
 }
 
 /// Change the heir or the contents: the browser made a new key, new pieces and a new invite code.

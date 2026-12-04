@@ -28,7 +28,7 @@ inclusive (`now >= deadline`).
   a stolen sign-in could switch 90 → 7 days right after a check-in and move the release from about 284 to 35 days away,
   which breaks section 5 ("a stolen owner sign-in may only delay a release"). The cost: right after a check-in, an
   owner can't shorten the interval until the shorter schedule's release time is no earlier than the current one.
-  The web app (requirement 5c.3, "applies from that moment") has not been changed yet.
+  Requirement 5c.3 and design.md say the same; the web app does not enforce it yet.
 - **`create` and `reseal` also take the encrypted vault** (`ciphertext`: IV + AES-256-GCM ciphertext). The design
   keeps it on the vault object, and a reseal makes a new key, so the ciphertext has to change with it.
 - **Replay:** every check-in is a transaction signed by the owner. Sui's transaction digests and object versions make

@@ -1,0 +1,9 @@
+{
+  "network": "testnet",
+  "packageId": "0x5d961867d632a6da96ea89d63cb58fb821ac0200a6e35b639ffd2e9b3b85b561",
+  "upgradeCap": "0xca37f1b1306b63c23ae6ee434d4292e149393932257793328fd28691ca305b9b",
+  "publisher": "0xe6990e0baec0d36d1884e6b13604f7e6aa2f16a3baed26eadbd351e85b618f43",
+  "digest": "F9STdQV9csauZT8bWMVNEt42ztE8Lm77JR1AU7AWtz9f",
+  "publishedAt": "2026-12-04T01:36:07+00:00",
+  "immutable": false
+}
