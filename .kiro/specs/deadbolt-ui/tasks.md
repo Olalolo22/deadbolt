@@ -74,7 +74,8 @@
   - _Requirements: 7b.1–7b.6_
 
 - [ ] 10. Implement the on-chain clock (live mode)
-  - [ ] 10.1 Sui Move module: vault object with `last_pulse_ms`, `pulse()` and `seal_approve` gated on `clock::timestamp_ms() ≥ last_pulse + interval + grace` (`Clock` 0x6, milliseconds throughout)
+  - [x] 10.1 Sui Move module: vault object with `last_pulse_ms`, `pulse()` and `seal_approve` gated on `clock::timestamp_ms() ≥ last_pulse + interval + grace` (`Clock` 0x6, milliseconds throughout)
+    - Done: `move/sources/vault.move`, 47 tests at 100% coverage (`sui move test`). Release time is `last_pulse + 3 × interval + 14 days`, as in the design's `release_at` and the state machine. `seal_approve` also checks the heir and the current version. Publish with `move/scripts/publish-testnet.sh` (not yet published: the testnet address has no gas; the UpgradeCap is kept, not immutable). See `move/README.md` for where it differs from the design snippets.
   - [ ] 10.2 `OnChainClock` adapter: `lockShard` (Seal-encrypt C), `recordPulse`, `status` and `releasedShard`
   - Live mode reads state from the chain only; a read failure never shows RELEASED
   - _Requirements: 6.1, 6.3_
@@ -89,7 +90,8 @@
 
 - [ ] 10a. Signed check-ins
   - Google sign-in through Enoki (zkLogin) in the create flow; store the owner's address on the vault
-  - Move `pulse()` that asserts `sender == owner`; Enoki-sponsored transactions; own-wallet fallback
+  - [x] Move `pulse()` that asserts `sender == owner` (a sponsor can't pulse; refused after release): `move/sources/vault.move`
+  - [ ] Enoki-sponsored transactions; own-wallet fallback
   - `/pulse` check-in page with state-aware copy; API keys only from environment variables
   - _Requirements: 6a.1–6a.7_
 
@@ -106,7 +108,7 @@
   - [x] Retired card / backup / invitation fingerprints recorded on reseal (`lib/store/retired.ts`)
   - [x] After reseal, route to the keepsakes step (new card, new backup)
   - [x] Retired card / backup / invitation messages on Claim, break-glass and `/invite`
-  - [ ] Move `set_interval`, `reseal` (bumps `version`), `destroy`; `seal_approve` checks the current version (live mode, needs 10)
+  - [x] Move `set_interval`, `reseal` (bumps `version`), `destroy`; `seal_approve` checks the current version. `reseal` and `destroy` need the `manage_hash` proof; `set_interval` can never bring the release earlier (security-invariants.md, section 5)
   - _Requirements: 5c.1–5c.9_
 
 - [ ] 11. Implement pulse channels

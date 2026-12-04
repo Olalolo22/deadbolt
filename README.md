@@ -33,6 +33,9 @@ DeadBolt is built natively with Kiro's spec-driven development architecture:
   - `tasks.md`: Incremental implementation plan executed in Kiro Spec Mode.
 - **`/.kiro/hooks/`**: Automated invariant test runners that verify zero early-release vulnerabilities on file save.
 
+The Sui Move package (the on-chain clock and the Seal release policy) is in [`move/`](move/README.md). It is
+published with its UpgradeCap kept, so it is still upgradable; it has not been made immutable.
+
 ---
 
 ## 🛠️ Quickstart
